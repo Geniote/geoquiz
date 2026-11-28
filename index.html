@@ -5109,6 +5109,26 @@ function finaliseCityDB(swappedCount) {
     (c.country === 'MX' && c.admin1 === '09' && c.geonamesId !== 3530597);
   cityDB = cityDB.filter(c => !(NOT_A_CITY_IDS.has(c.geonamesId) || isCitySubdivision(c)));
 
+  // Mexico: city-sized suburbs/municipal seats that are not cities in their own right (matched by name,
+  // so no GeoNames IDs are needed; the pop floor keeps same-named tiny villages untouched).
+  const MX_NOT_A_CITY_NAMES = new Set([
+    'ciudad lopez mateos','ciudad apodaca','ciudad general escobedo','villa nicolas romero','huixquilucan'
+  ]);
+  cityDB = cityDB.filter(c => !(c.country === 'MX' && c.pop >= 10000 &&
+    (MX_NOT_A_CITY_NAMES.has(c.nameF) || MX_NOT_A_CITY_NAMES.has(c.asciiF))));
+  // Guadalupe (Nuevo León): GeoNames lists it twice. Keep the biggest entry, drop the duplicates,
+  // and use the 2020 census figure for the municipality.
+  {
+    const isGuad = c => c.country === 'MX' && c.admin1 === '19' && c.pop >= 50000 &&
+      (c.nameF === 'guadalupe' || c.asciiF === 'guadalupe' || c.nameF === 'ciudad guadalupe');
+    const guads = cityDB.filter(isGuad);
+    if (guads.length) {
+      const keep = guads.reduce((a, b) => (b.pop > a.pop ? b : a));
+      keep.pop = 643143;
+      cityDB = cityDB.filter(c => c === keep || !isGuad(c));
+    }
+  }
+
   const cset = new Set(cityDB.map(c=>c.country));
   countriesList = [...cset].sort((a,b) => fmtCountry(a).localeCompare(fmtCountry(b)));
   populateCountryFilterOptions();
