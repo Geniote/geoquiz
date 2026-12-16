@@ -1898,6 +1898,38 @@ body.learn-mode.learn-info #panelHeader,body.learn-mode.learn-info #foundGrid{di
 body.learn-mode.learn-info #learnInfo{display:block;flex:1;min-height:0;overflow:auto;padding:12px;font-size:13px;line-height:1.5;color:var(--text)}
 #learnSearch{width:100%;margin:6px 0;padding:9px;border:1px solid var(--border);border-radius:7px;background:var(--bg);color:var(--text)}
 #learnResults{display:grid;gap:4px} #learnResults button{text-align:left} #learnCard{margin-top:12px;overflow-wrap:anywhere} #learnCard h2{font-size:21px;color:var(--accent2)} #learnCard h3{margin-top:12px;font-size:14px} #learnCard img{width:100%;max-height:180px;object-fit:cover;border-radius:8px;display:block;margin-top:8px} #learnCard a{color:var(--accent2)} #learnCard small{color:var(--text2)}
+
+#foundGrid .links-q{font-size:17px;font-weight:800;line-height:1.3;text-align:center;overflow-wrap:anywhere;padding:4px 2px 0}
+#foundGrid .links-head.lvl-0{border:2px solid #57a773!important;background:linear-gradient(rgba(87,167,115,.14),rgba(87,167,115,.14)),var(--surface)!important}
+#foundGrid .links-head.lvl-1{border:2px solid #d9a33c!important;background:linear-gradient(rgba(217,163,60,.15),rgba(217,163,60,.15)),var(--surface)!important}
+#foundGrid .links-head.lvl-2{border:2px solid #d5685f!important;background:linear-gradient(rgba(213,104,95,.15),rgba(213,104,95,.15)),var(--surface)!important}
+#foundGrid .links-dots{display:flex;justify-content:center;gap:9px;margin:4px 0 4px}
+#foundGrid .links-dots i{width:12px;height:12px;border-radius:50%;border:2px solid #2f7de8}
+#foundGrid .links-dots i.on{background:#2f7de8}
+#foundGrid .links-head.lvl-0 .links-dots i{border-color:#57a773}
+#foundGrid .links-head.lvl-0 .links-dots i.on{background:#57a773}
+#foundGrid .links-head.lvl-1 .links-dots i{border-color:#d9a33c}
+#foundGrid .links-head.lvl-1 .links-dots i.on{background:#d9a33c}
+#foundGrid .links-head.lvl-2 .links-dots i{border-color:#d5685f}
+#foundGrid .links-head.lvl-2 .links-dots i.on{background:#d5685f}
+#foundGrid .links-qn{font-size:13px;font-weight:800;color:var(--text2)}
+#foundGrid .links-qn span{font-weight:700;color:var(--text3)}
+#foundGrid .links-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:700}
+#panelHeader .links-actions{display:flex;gap:6px;margin-left:auto;flex-shrink:0}
+body.skin-nasa #panelHeader .links-actions{gap:3px} body.skin-nasa #panelHeader .links-actions button:is(button,#x){padding:2px 5px;font-size:10px;letter-spacing:0}
+body.skin-nasa.links-mode #panelHeader{padding-left:8px;padding-right:6px;gap:4px}
+#panelHeader .links-actions button{white-space:nowrap;padding:3px 10px;font:inherit;font-size:11px;font-weight:700;border:1px solid var(--border);border-radius:999px;background:transparent;color:var(--text2);cursor:pointer}
+#foundGrid .links-loading{margin:auto;display:flex;flex-direction:column;align-items:center;gap:12px;padding:30px 12px;font-size:13px;font-weight:700;color:var(--text2)}
+#foundGrid .links-loading i{width:42px;height:42px;border-radius:50%;border:4px solid rgba(47,125,232,.22);border-top-color:#2f7de8;animation:linksSpin .8s linear infinite}
+@keyframes linksSpin{to{transform:rotate(360deg)}}
+#foundGrid .links-sec{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 6px 4px;padding:6px 6px 6px 12px;font-size:12px;font-weight:700;color:#fff;background:#2f7de8;border-radius:8px;flex-shrink:0}#foundGrid .links-sec-t{min-width:0;overflow-wrap:anywhere}#foundGrid .links-hint-btn{flex:0 0 auto;width:22px;height:22px;padding:0;border-radius:50%;border:1.5px solid #fff;background:rgba(255,255,255,.18);color:#fff;font:800 13px/1 inherit;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center}#foundGrid .links-hint-btn:hover,#foundGrid .links-hint-btn[aria-expanded=true]{background:#fff;color:#2f7de8}#foundGrid .links-hint{margin:0 6px 4px;padding:8px 10px;font-size:12px;line-height:1.5;color:var(--text2);border:1px solid rgba(47,125,232,.45);border-radius:8px;background:rgba(47,125,232,.08);flex-shrink:0}#foundGrid .links-hint b{color:var(--text);font-weight:800}#foundGrid .links-hint em{font-style:normal;color:var(--text3)}
+#foundGrid .links-slot .fi-name{color:var(--text3);font-weight:600}
+#foundGrid .links-head{overflow:hidden}
+#foundGrid .links-fx{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:inherit}#foundGrid .links-p{position:absolute;font-style:normal;font-size:16px;line-height:1;will-change:transform,opacity}#foundGrid .links-c{position:absolute;border-radius:2px;will-change:transform,opacity}#foundGrid .links-ring{position:absolute;width:40px;height:40px;border:2px solid;border-radius:50%;will-change:transform,opacity}#foundGrid .links-shine{position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.6) 50%,transparent 65%);will-change:transform}#foundGrid .links-end-title{text-align:center;font-size:14px;font-weight:800;margin-top:4px;color:var(--links-result)}#foundGrid .cp-score.links-glow{animation:linksGlow 1.6s ease-in-out 3}@keyframes linksGlow{50%{text-shadow:0 0 16px currentColor,0 0 4px currentColor}}
+
+body.links-mode #panelTitle{display:flex!important;align-items:center;gap:6px}
+body.links-mode #panelTitle::before{content:''!important;flex:0 0 auto;width:1.45em!important;height:1.45em!important;filter:none!important;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22mpK%22%20cx%3D%2235%25%22%20cy%3D%2228%25%22%20r%3D%2285%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%239eeae4%22/%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%2322b5ad%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230d6f73%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2214.5%22%20fill%3D%22url%28%23mpK%29%22%20stroke%3D%22rgba%2810%2C50%2C110%2C.35%29%22%20stroke-width%3D%221%22/%3E%3Cellipse%20cx%3D%2212.5%22%20cy%3D%228.6%22%20rx%3D%227%22%20ry%3D%223.6%22%20fill%3D%22%23fff%22%20opacity%3D%22.28%22/%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.1%22%20stroke-linecap%3D%22round%22%20transform%3D%22rotate%28-45%2016%2016%29%22%3E%3Crect%20x%3D%226.5%22%20y%3D%2212.4%22%20width%3D%2211.5%22%20height%3D%227.2%22%20rx%3D%223.6%22/%3E%3Crect%20x%3D%2214%22%20y%3D%2212.4%22%20width%3D%2211.5%22%20height%3D%227.2%22%20rx%3D%223.6%22/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat!important}
+body.links-mode .city-dot:not(.links-dot){display:none!important} body.links-mode #nightCanvas{visibility:hidden} body.links-mode #bottomPanels,body.links-mode #statusRow,body.links-mode #countryFilterBtn,body.links-mode #sortLabel,body.links-mode #missedBtn{display:none!important} body.links-mode #cityInput{padding-right:16px!important} .links-dot{display:block!important} .links-dot circle{fill:#fff!important;fill-opacity:.6!important;stroke:#000!important;stroke-opacity:1!important;stroke-width:1.5px!important;vector-effect:non-scaling-stroke} #foundGrid .cp-score.links-result{color:var(--links-result);font-size:36px}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -2050,6 +2082,7 @@ body.quiz-typing-hidden #topMenuToggle{display:none}
   </div>
 
   <!-- STATUS STRIP — thin bar showing the found-cities summary -->
+
   <div id="statusRow" style="display:none">
     <div id="summaryBar"></div>
   </div>
@@ -2283,6 +2316,7 @@ body.quiz-typing-hidden #topMenuToggle{display:none}
         <span class="modepick-row"><span class="modepick-lead"><span class="ctm-ico"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><radialGradient id="mpZ" cx="35%" cy="28%" r="85%"><stop offset="0" stop-color="#8cc6ff"/><stop offset=".55" stop-color="#2f86d6"/><stop offset="1" stop-color="#14498f"/></radialGradient></defs><circle cx="16" cy="16" r="14.5" fill="url(#mpZ)" stroke="rgba(10,50,110,.35)" stroke-width="1"/><ellipse cx="12.5" cy="8.6" rx="7" ry="3.6" fill="#fff" opacity=".28"/><circle cx="16" cy="16" r="8" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16" cy="16" r="4.2" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16" cy="16" r="1.5" fill="#fff"/></svg></span><span class="modepick-title" id="modePickCircleTitle"></span></span><span class="modepick-check"></span></span>
         <span class="modepick-desc" id="modePickCircleDesc"></span>
       </button>
+      <button type="button" class="modepick-opt" data-quiz="5" id="modePickLinksBtn"><span class="modepick-row"><span class="modepick-lead"><span class="ctm-ico"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><radialGradient id="mpK" cx="35%" cy="28%" r="85%"><stop offset="0" stop-color="#9eeae4"/><stop offset=".55" stop-color="#22b5ad"/><stop offset="1" stop-color="#0d6f73"/></radialGradient></defs><circle cx="16" cy="16" r="14.5" fill="url(#mpK)" stroke="rgba(10,50,110,.35)" stroke-width="1"/><ellipse cx="12.5" cy="8.6" rx="7" ry="3.6" fill="#fff" opacity=".28"/><g fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" transform="rotate(-45 16 16)"><rect x="6.5" y="12.4" width="11.5" height="7.2" rx="3.6"/><rect x="14" y="12.4" width="11.5" height="7.2" rx="3.6"/></g></svg></span><span class="modepick-title">Links!</span></span><span class="modepick-check"></span></span><span class="modepick-desc">Find four linked cities in each of five rounds.</span></button>
       <button type="button" class="modepick-opt" data-quiz="4" id="modePickLearnBtn" style="display:none"><span class="modepick-row"><span class="modepick-lead"><span class="ctm-ico"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><radialGradient id="mpL" cx="35%" cy="28%" r="85%"><stop offset="0" stop-color="#ffb3bd"/><stop offset=".55" stop-color="#e8596e"/><stop offset="1" stop-color="#a8243f"/></radialGradient></defs><circle cx="16" cy="16" r="14.5" fill="url(#mpL)" stroke="rgba(10,50,110,.35)" stroke-width="1"/><ellipse cx="12.5" cy="8.6" rx="7" ry="3.6" fill="#fff" opacity=".28"/><path d="M16 11.2C13.8 9.6 10.9 9.3 8 10v11.4c2.9-.7 5.8-.4 8 1.2 2.2-1.6 5.1-1.9 8-1.2V10c-2.9-.7-5.8-.4-8 1.2zM16 11.2v11.4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="modepick-title">Learn!</span></span><span class="modepick-check"></span></span><span class="modepick-desc">Explore cities, photographs and interesting facts.</span></button>
       <button type="button" class="modepick-opt" id="modePickSetsBtn" data-set-mode="1">
         <span class="modepick-row"><span class="modepick-lead"><span class="ctm-ico"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><radialGradient id="mpR" cx="35%" cy="28%" r="85%"><stop offset="0" stop-color="#d9b8ff"/><stop offset=".55" stop-color="#9b6be0"/><stop offset="1" stop-color="#5f35a8"/></radialGradient></defs><circle cx="16" cy="16" r="14.5" fill="url(#mpR)" stroke="rgba(10,50,110,.35)" stroke-width="1"/><ellipse cx="12.5" cy="8.6" rx="7" ry="3.6" fill="#fff" opacity=".28"/><circle cx="16" cy="16" r="8" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M12.2 16.2l2.7 2.7 5-5.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="modepick-title">Saved city sets</span></span><span class="modepick-check"></span></span>
@@ -2614,6 +2648,7 @@ function cityInRegion(c, regionDef) {
 
 // ─── STATE ───────────────────────────────────────────────────────────────────
 let cityDB = [], countriesList = [], found = [], missed = 0;
+let linksGame = null, linksStarting = false;
 let statsAdmin1 = '';   // with statsCountry: scope to one prefecture/state/region on a one-country map
 let scPrevAdm = '';
 let scUnit = 'country';
@@ -3848,6 +3883,7 @@ function decimateStream(sink, minDist) {
 }
 const _geoFailed = new Set(); // geo datasets that failed to download (not retried on every redraw)
 async function drawMap(regionKey) {
+  if (linksGame && regionKey !== linksGame.region) linksExit();
   const prevRegion = currentRegion;
   currentRegion = regionKey;
   try { populateCountryFilterOptions(); syncCountryFilterUI(); } catch (e) {}
@@ -4328,6 +4364,7 @@ async function drawMap(regionKey) {
   drawNightCanvas();
   if (circlePending === regionKey) { circlePending = null; startCircleMode(regionKey, circlePendingTimed); }
   else if (circleMode) circleRenderOverlay();
+  if (linksGame) linksDraw();
 }
 
 // ─── PHYSICAL MODE (satellite basemap) ───────────────────────────────────────
@@ -6494,7 +6531,164 @@ document.getElementById('circleEndClose').onclick = closeCircleEnd;
 document.getElementById('circleBoardClose').onclick = closeCircleBoard;
 
 // ─── GUESS ───────────────────────────────────────────────────────────────────
+// Links! — independent game state; never modifies normal session progress.
+function linksBank(rk) {
+  const rdef=REGIONS[rk]||REGIONS.world, rows=cityDB.filter(c=>c.pop>0&&cityInRegion(c,rdef)), bank=[];
+  const single=!!(rdef.countries&&rdef.countries.length===1);
+  const add=(level,title,test,family,lats)=>{const keys=new Set(rows.filter(test).map(citySetKey));if(keys.size>=8)bank.push({level,title,keys,family:family||title,lats});};
+  const names=new Intl.DisplayNames(['en'],{type:'region'});
+  for(const cc of ['ES','PL','FR','DE','IT','US','BR','JP','GB','CA','AU','MX','AR','IN','CN','PT','NL','SE','NO','FI','GR','TR','ZA','RU','UA','EG','NG','KE','SA','IR','ID','TH','VN','CO','CL','PE']) {
+    if(rdef.countries&&!rdef.countries.includes(cc))continue;
+    if(!single)add(0,'Cities in '+names.of(cc),c=>c.country===cc,'country');
+    const top=rows.filter(c=>c.country===cc).sort((a,b)=>b.pop-a.pop).slice(0,20);const keys=new Set(top.map(citySetKey));
+    add(1,'20 most populated cities in '+names.of(cc),c=>keys.has(citySetKey(c)),'top');
+  }
+  add(0,'National capitals',c=>c.isCapital&&UN_COUNTRIES.has(c.country));
+  for(const n of [100000,500000,1000000,2000000])add(0,'Cities with over '+n.toLocaleString('en-US')+' inhabitants',c=>c.pop>n,'population');
+  for(const a of ['A','B','C','D','M','P','S','T','V'])add(0,'Cities starting with '+a,c=>c.nameF.startsWith(a.toLowerCase()),'initial');
+  for(const [a,b] of [[50000,100000],[100000,200000],[200000,500000],[500000,1000000]])add(1,`Cities with ${a.toLocaleString('en-US')}–${b.toLocaleString('en-US')} inhabitants`,c=>c.pop>=a&&c.pop<b,'range');
+  for(const n of [2,3])add(n===2?0:1,`Cities with exactly ${n} words in their name`,c=>c.name.trim().split(/\s+/).length===n,'words');
+  add(0,'Cities in the Southern Hemisphere',c=>c.lat<0,null,[0]);add(1,'Cities between the tropics',c=>Math.abs(c.lat)<23.436,null,[23.436,-23.436]);
+  for(const n of [50,55,60])add(1,`Cities north of ${n}° N`,c=>c.lat>n,'latitude',[n]);
+  for(const n of [4,5,6])add(1,`Cities with exactly ${n} letters`,c=>/^[a-z]+$/.test(c.nameF)&&c.nameF.length===n,'letters');
+  add(1,'Cities starting and ending with the same letter',c=>c.nameF.length>1&&c.nameF[0]===c.nameF.slice(-1));
+  add(1,'Cities with consecutive double letters',c=>/([a-z])\1/.test(c.nameF));
+  add(2,'National capitals with fewer than 100,000 inhabitants',c=>c.isCapital&&UN_COUNTRIES.has(c.country)&&c.pop<100000);
+  add(2,'Cities with over 1 million inhabitants in the Southern Hemisphere',c=>c.lat<0&&c.pop>1000000,null,[0]);
+  add(2,'Cities north of the Arctic Circle',c=>c.lat>66.563,null,[66.563]);
+  add(2,'Cities with no repeated letters (at least 7 letters)',c=>/^[a-z]{7,}$/.test(c.nameF)&&new Set(c.nameF).size===c.nameF.length);
+  const caps=new Map(rows.filter(c=>c.isCapital&&UN_COUNTRIES.has(c.country)).map(c=>[c.country,c.pop]));
+  add(2,'Non-capital cities larger than their national capital',c=>!c.isCapital&&caps.has(c.country)&&c.pop>caps.get(c.country));
+  add(2,'National capitals in the Southern Hemisphere',c=>c.isCapital&&UN_COUNTRIES.has(c.country)&&c.lat<0,null,[0]);
+  return bank;
+}
+let linksWikiCache=null;
+async function linksWikiBank(){
+ if(linksWikiCache)return linksWikiCache;
+ const result=[];
+ // Structured Wikidata links to GeoNames IDs, not text keyword matching.
+ const query=`SELECT DISTINCT ?geo ?kind WHERE { VALUES (?class ?kind) { (wd:Q5503 "metro") (wd:Q156467 "tram") } ?system wdt:P31/wdt:P279* ?class; wdt:P131 ?city. ?city wdt:P1566 ?geo. } LIMIT 12000`;
+ try{const response=await fetch('https://query.wikidata.org/sparql?format=json&query='+encodeURIComponent(query),{signal:AbortSignal.timeout(4500),headers:{Accept:'application/sparql-results+json'}});if(!response.ok)throw Error('Wikidata');const data=await response.json();const available=new Set(cityDB.map(citySetKey));for(const kind of ['metro','tram']){const keys=new Set(data.results.bindings.filter(x=>x.kind.value===kind).map(x=>'id:'+x.geo.value).filter(x=>available.has(x)));if(keys.size>=8)result.push({level:1,title:kind==='metro'?'Cities with a metro system':'Cities with a tram system',keys,family:kind});} linksWikiCache=result;}catch(e){/* Offline fallback: only locally verifiable questions. */}return result;
+}
+// Links! question memory: questions already shown are less likely to be drawn again; the memory resets once every question has appeared.
+const linksSeenCache={};
+function linksSeenGet(rk){if(linksSeenCache[rk])return linksSeenCache[rk];let a=[];try{a=JSON.parse(localStorage.getItem('linksSeen:'+rk)||'[]');}catch(e){}return linksSeenCache[rk]=new Set(Array.isArray(a)?a:[]);}
+function linksSeenSave(rk){try{localStorage.setItem('linksSeen:'+rk,JSON.stringify([...linksSeenGet(rk)]));}catch(e){}}
+function linksMarkSeen(q){const g=linksGame;if(!g||!q)return;const seen=linksSeenGet(g.region);seen.add(q.title);if(g.bankTitles.every(t=>seen.has(t)))seen.clear();linksSeenSave(g.region);}
+async function linksStart(rk){
+ rk=(typeof rk==='string'&&REGIONS[rk])?rk:(linksGame&&linksGame.region)||currentRegion;
+ if(linksStarting)return; if(!cityDB.length){setMsg('Load a cities file first!','err');return;}
+ if(document.getElementById('cityInput').disabled){setMsg('Open an editable session first.','err');return;}
+ linksStarting=true;
+ try{if(document.body.classList.contains('list-collapsed'))document.getElementById('listCollapseBtn').click();linksLoading();
+ await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
+ if(linksGame)linksExit();if(circleMode)exitCircleMode();if(activeCitySetId){leaveCitySetPractice();found=(captureState._fbr[currentRegion]||[]).map(c=>({...c}));}setLearnMode(false);if(quizMode)setQuizMode(false);
+ if(currentRegion!==rk){captureState._fbr[currentRegion]=found.map(c=>({...c}));found=(captureState._fbr[rk]||[]).map(c=>({...c}));tintRegionSelect(rk);await drawMap(rk);}
+ linksLoading();await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
+ const bank=linksBank(rk); const wiki=await linksWikiBank();
+ if(currentRegion!==rk)return;
+ const rdef=REGIONS[rk],regionKeys=new Set(cityDB.filter(c=>c.pop>0&&cityInRegion(c,rdef)).map(citySetKey));
+ for(const q of wiki){const keys=new Set([...q.keys].filter(k=>regionKeys.has(k)));if(keys.size>=8)bank.push({...q,keys});}
+ linksStarting=false;
+  // Five weighted-random questions (any difficulty, no repeated family); questions already shown weigh much less.
+  const bankTitles=bank.map(q=>q.title), seen=linksSeenGet(rk);
+  if(bankTitles.length&&bankTitles.every(t=>seen.has(t))){seen.clear();linksSeenSave(rk);}
+  const questions=[];let pool=bank.slice();
+  while(questions.length<5&&pool.length){let tot=0;const w=pool.map(q=>{const x=seen.has(q.title)?0.15:1;tot+=x;return x;});let r=Math.random()*tot,k=0;for(;k<pool.length-1;k++){r-=w[k];if(r<=0)break;}const q=pool[k];questions.push(q);pool=pool.filter(x=>x.family!==q.family);}
+ if(questions.length<5){setMsg('Not enough cities on this map for Links!','err');return;}
+ linksGame={region:rk,questions,index:0,wrong:0,answers:[[],[],[],[],[]],done:false,feedback:'',bankTitles};linksMarkSeen(questions[0]);document.body.classList.add('links-mode');document.getElementById('cityInput').placeholder='Type here your answers!';if(document.body.classList.contains('list-collapsed'))document.getElementById('listCollapseBtn').click();setMsg('Find four cities for each link.','ok');tintRegionSelect(rk);linksDraw();linksRender();document.getElementById('cityInput').focus();
+ }catch(e){setMsg('Could not start Links!','err');console.error(e);}finally{linksStarting=false;if(!linksGame){document.body.classList.remove('links-mode');renderFoundGrid();updateSummary();}}
+}
+function linksExit(){if(!linksGame)return;linksGame=null;document.body.classList.remove('links-mode');document.querySelector('#panelHeader .links-actions')?.remove();document.getElementById('cityInput').placeholder='Type a city name and press Enter…';setMsg('','ok');svg.selectAll('.links-dot,.links-line').remove();drawNightCanvas();renderFoundGrid();updateSummary();tintRegionSelect(currentRegion);}
+function linksDraw(){svg.selectAll('.links-dot,.links-line').remove();if(!linksGame)return;
+ { // latitude questions: draw the parallel(s) that form the limit
+  const q=linksGame.questions[linksGame.index];
+  if(!linksGame.done&&q&&q.lats){const col=['#57a773','#d9a33c','#d5685f'][q.level]||'#2f7de8',path=d3.geoPath(projection);
+   for(const lat of q.lats){const pts=[];for(let lon=-180;lon<=180;lon+=2)pts.push([lon,lat]);
+    svg.select('#map-g').append('path').attr('class','links-line').attr('d',path({type:'LineString',coordinates:pts})).attr('fill','none').attr('stroke',col).attr('stroke-width',2).attr('stroke-dasharray','7 5').attr('vector-effect','non-scaling-stroke').style('pointer-events','none');}}
+ }const seen=new Set();for(const city of linksGame.answers.flat()){const key=citySetKey(city);if(seen.has(key))continue;seen.add(key);const p=projection([city.lon,city.lat]);if(!p)continue;const g=svg.select('#map-g').append('g').attr('class','links-dot');g.append('circle').attr('cx',p[0]).attr('cy',p[1]).attr('r',5);g.append('title').text(displayName(city));}drawNightCanvas();}
+// Links! end-of-game finale: score count-up, then a tier-specific effect (all Web Animations, self-cleaning).
+function linksFinale(head,score,total,tier,animate){
+  const titles=['Better luck next time','Getting started','Not bad!','Well done!','Excellent!','Perfect — all 20!'];
+  const title=document.createElement('div');title.className='links-end-title';title.textContent=titles[tier];head.append(title);
+  if(!animate||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)||!head.animate)return;
+  const dur=total?Math.min(1400,350+total*55):0, tn=score.firstChild;
+  const layer=document.createElement('div');layer.className='links-fx';head.append(layer);
+  const alive=()=>head.isConnected;
+  const geo=()=>{const h=head.getBoundingClientRect(),r=score.getBoundingClientRect();return{w:h.width,h:h.height,cx:r.left-h.left+r.width/2,cy:r.top-h.top+r.height/2};};
+  const rnd=(a,b)=>a+Math.random()*(b-a);
+  const burst=(n,colors,glyph,dist,ms)=>{const g=geo();for(let i=0;i<n;i++){const e=document.createElement('i');e.className='links-p';e.textContent=glyph;e.style.left=g.cx+'px';e.style.top=g.cy+'px';e.style.color=colors[i%colors.length];layer.append(e);const a=Math.PI*2*i/n+rnd(-.2,.2),d=dist*rnd(.6,1.2);e.animate([{transform:'translate(-50%,-50%) scale(.2)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*d}px),calc(-50% + ${Math.sin(a)*d}px)) scale(1.1) rotate(${rnd(-200,200)}deg)`,opacity:0}],{duration:ms*rnd(.8,1.2),easing:'cubic-bezier(.15,.7,.3,1)',fill:'forwards'}).onfinish=()=>e.remove();}};
+  const fall=(n,colors,ms,round)=>{const g=geo();for(let i=0;i<n;i++){const e=document.createElement('i');e.className='links-c';e.style.left=rnd(0,g.w)+'px';e.style.top='-12px';e.style.background=colors[i%colors.length];e.style.width=rnd(5,10)+'px';e.style.height=(round?e.style.width:rnd(8,14)+'px');if(round)e.style.borderRadius='50%';layer.append(e);e.animate([{transform:'translate(0,0) rotate(0deg)',opacity:1},{transform:`translate(${rnd(-30,30)}px,${g.h+30}px) rotate(${rnd(300,900)}deg)`,opacity:.9}],{duration:ms*rnd(.7,1.3),delay:rnd(0,700),easing:'ease-in',fill:'both'}).onfinish=()=>e.remove();}};
+  const rings=(n,color)=>{const g=geo();for(let i=0;i<n;i++){const e=document.createElement('i');e.className='links-ring';e.style.left=g.cx+'px';e.style.top=g.cy+'px';e.style.borderColor=color;layer.append(e);e.animate([{transform:'translate(-50%,-50%) scale(.3)',opacity:.8},{transform:'translate(-50%,-50%) scale(6)',opacity:0}],{duration:1200,delay:i*260,easing:'ease-out',fill:'both'}).onfinish=()=>e.remove();}};
+  const pop=(k,ms)=>score.animate([{transform:'scale(1)'},{transform:`scale(${k})`},{transform:'scale(1)'}],{duration:ms||650,easing:'cubic-bezier(.3,1.6,.5,1)'});
+  const shine=()=>{const e=document.createElement('div');e.className='links-shine';layer.append(e);e.animate([{transform:'translateX(-120%)'},{transform:'translateX(120%)'}],{duration:1100,delay:150,easing:'ease-in-out',fill:'both'}).onfinish=()=>e.remove();};
+  const finale=()=>{
+    if(!alive())return;
+    switch(tier){
+      case 0:head.animate([{transform:'translateX(0)'},{transform:'translateX(-7px)'},{transform:'translateX(7px)'},{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'translateX(0)'}],{duration:520,easing:'ease-in-out'});fall(10,['#9aa3b2','#b9c0cc'],1600,true);break;
+      case 1:score.animate([{opacity:.3,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:500,easing:'ease-out'});break;
+      case 2:pop(1.3);rings(1,'#b58a00');break;
+      case 3:pop(1.35);rings(3,'#2563eb');break;
+      case 4:pop(1.4);burst(18,['#21863b','#7ddc9b','#d4af37'],'✦',90,1100);rings(2,'#21863b');break;
+      default:pop(1.5,800);shine();burst(26,['#d4af37','#f2d46b','#fff3b0'],'★',115,1400);fall(48,['#d4af37','#269d70','#2563eb','#d5685f','#8e44ec'],2000);score.classList.add('links-glow');
+    }
+    setTimeout(()=>{layer.remove();score.classList.remove('links-glow');},4200);
+  };
+  title.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:500,delay:dur,fill:'both'});
+  if(!dur){finale();return;}
+  tn.nodeValue='0';const t0=performance.now();
+  const step=now=>{if(!alive())return;const p=Math.min(1,(now-t0)/dur);tn.nodeValue=Math.round(total*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(step);else{tn.nodeValue=total;finale();}};
+  requestAnimationFrame(step);
+}
+function linksRenderList(){
+  const g=linksGame; if(!g)return;
+  const grid=document.getElementById('foundGrid'), total=g.answers.flat().length;
+  document.getElementById('panelTitle').textContent='Links!';
+  grid.replaceChildren();
+  const el=(cls,html)=>{const e=document.createElement('div');e.className=cls;e.innerHTML=html;grid.append(e);return e;};
+  const cur=g.answers[g.index].length;
+  const dots=[0,1,2,3].map(i=>`<i${i<cur?' class="on"':''}></i>`).join('');
+  const head=el('cp-head links-head'+(total===20?' won':'')+(g.done?'':' lvl-'+g.questions[g.index].level),
+    `${g.done?'':`<div class="links-q">${_chEsc(g.questions[g.index].title)}</div>`}
+    <div class="links-dots" role="img" aria-label="${cur} of 4 answers found">${dots}</div>
+    <div class="links-row">${g.done?`<div class="cp-score">${total}<span class="cp-max"> / 20</span></div>`:`<div class="links-qn" aria-label="Question ${g.index+1} of 5">${g.index+1}<span> / 5</span></div>`}
+    ${g.done?'<span>Game over</span>':`<span class="cp-strikes${g.wrong>=2?' low':''}">✗ ${g.wrong}/3 wrong</span>`}</div>`);
+  if(g.done){
+    const tier=total===20?5:total>=17?4:total>=13?3:total>=9?2:total>=5?1:0, score=head.querySelector('.cp-score');
+    score.classList.add('links-result');
+    head.style.setProperty('--links-result',['#c62828','#e65100','#b58a00','#2563eb','#21863b','#b8860b'][tier]);
+    linksFinale(head,score,total,tier,!g.celebrated);g.celebrated=true;
+  }
+  // Current link first, then the earlier ones (newest on top).
+  for(let i=g.index;i>=0;i--){
+    if(i!==g.index||g.done){
+      const open=!!(g.open&&g.open[i]);
+      const sec=el('links-sec',`<span class="links-sec-t">${i+1}. ${_chEsc(g.questions[i].title)} (${['Easy','Medium','Hard'][g.questions[i].level]||''})</span><button type="button" class="links-hint-btn" title="Possible answers" aria-label="Possible answers" aria-expanded="${open}">?</button>`);
+      sec.querySelector('button').onclick=()=>{g.open=g.open||{};g.open[i]=!g.open[i];const st=grid.scrollTop;linksRenderList();grid.scrollTop=st;};
+      if(open){
+        const q=g.questions[i];
+        if(!q.possible){const seen=new Set();q.possible=cityDB.filter(c=>q.keys.has(citySetKey(c))&&!seen.has(citySetKey(c))&&seen.add(citySetKey(c))).sort((a,b)=>(b.pop||0)-(a.pop||0));}
+        const got=new Set(g.answers[i].map(citySetKey)), shown=q.possible.slice(0,15);
+        el('links-hint',shown.map(c=>got.has(citySetKey(c))?`<b>${_chEsc(displayName(c))}</b>`:_chEsc(displayName(c))).join(', ')+(q.possible.length>shown.length?` <em>… and ${q.possible.length-shown.length} more</em>`:''));
+      }
+    }
+    for(let n=0;n<4;n++){
+      const c=g.answers[i][n];
+      if(!c){ if(i===g.index&&!g.done)el('fi links-slot',`<span class="fi-num">${n+1}.</span><div class="fi-info"><span class="fi-name">?</span></div>`); continue; }
+      const row=el('fi',`<span class="fi-num">${n+1}.</span><div class="fi-info"><span class="fi-name">${_chEsc(displayName(c))}${c.pop?` <span class="fi-pop">(${fmtPop(c.pop)})</span>`:''}</span><span class="fi-meta">${_chEsc(fmtLocation(c))}</span></div>`);
+      if(c===g.last){row.classList.add('fi-enter');g.last=null;}
+    }
+  }
+  document.querySelector('#panelHeader .links-actions')?.remove();
+  const actions=document.createElement('div');actions.className='links-actions';actions.innerHTML='<button type="button">New ↻</button><button type="button">Exit Links!</button>';document.getElementById('panelHeader').append(actions);
+  const [again,leave]=actions.querySelectorAll('button'); again.onclick=()=>linksStart(); leave.onclick=()=>linksExit();
+  grid.scrollTop=0;
+}
+function linksRender(){linksRenderList();}
+function linksGuess(){const g=linksGame,input=document.getElementById('cityInput'),raw=input.value.trim();if(!raw||g.done)return;input.value='';const prev=S.countryMode;let matches;try{S.countryMode='every';matches=lookupCity(raw);}finally{S.countryMode=prev;}const valid=matches.filter(c=>g.questions[g.index].keys.has(citySetKey(c)));const used=new Set(g.answers.flat().map(citySetKey));const city=valid.find(c=>!used.has(citySetKey(c)));if(city){g.answers[g.index].push(city);g.last=city;g.feedback='✓ '+displayName(city);if(g.answers[g.index].length===4){if(g.index===4){g.done=true;g.feedback='All five links completed!';}else{g.index++;g.wrong=0;g.feedback='Link completed!';linksMarkSeen(g.questions[g.index]);}}linksDraw();setMsg(g.feedback,'ok');}else if(valid.length){g.feedback='Already named in this game.';setMsg(g.feedback,'dup');}else{if(matches.length)g.wrong++;g.feedback=matches.length?'That city does not match this link.':'City not found.';if(matches.length&&g.wrong===3){g.done=true;g.feedback='Game over — three mistakes in this question.';}setMsg(g.feedback,'err');}linksRender();input.focus();}
 function guess() {
+  if (linksStarting) return;
+  if (linksGame) { linksGuess(); return; }
   if (/^geniote\.github\.io$/i.test(document.getElementById('cityInput').value.trim())) { document.getElementById('cityInput').value=''; window.openCityAdmin && window.openCityAdmin(); return; }
   if (!cityDB.length) { setMsg('Load a cities file first!','err'); return; }
   if (circleMode) { circleGuess(); return; }
@@ -6610,7 +6804,7 @@ function drawNightCanvas() {
   if (!S.nightMode) return;
   nctx.setTransform(1, 0, 0, 1, 0, 0);
   nctx.clearRect(0, 0, nightCanvas.width, nightCanvas.height);
-  if (quizMode) return; // Prefectures quiz: previously typed cities are hidden, so draw no lights
+  if (linksGame || quizMode) return; // Prefectures quiz: previously typed cities are hidden, so draw no lights
   const vm = nightViewMap();
   nctx.setTransform(nightDPR * vm.s, 0, 0, nightDPR * vm.s, nightDPR * vm.ox, nightDPR * vm.oy);
   const t = currentTransform;
@@ -6649,7 +6843,7 @@ function cityScreenPos(city) {
 }
 
 function findCityAtScreenPos(sx, sy) {
-  if (quizMode || circleMode) return null; // cities are hidden during the Prefectures quiz / Zones — the normal game's found cities can't be hit
+  if (linksGame || quizMode || circleMode) return null; // cities are hidden during the Prefectures quiz / Zones — the normal game's found cities can't be hit
   let best = null, bestDist = Infinity;
   for (const city of found) {
     const pos = cityScreenPos(city);
@@ -6921,7 +7115,15 @@ function addFoundItem(city) {
   checkCitySetComplete();
 }
 
+function linksLoading() {
+  document.body.classList.add('links-mode');
+  document.getElementById('panelTitle').textContent='Links!';
+  document.getElementById('foundGrid').innerHTML='<div class="links-loading" role="status"><i></i>Loading Links!…</div>';
+}
+
 function renderFoundGrid() {
+  if (linksStarting) { linksLoading(); return; }
+  if (linksGame) { linksRenderList(); return; }
   syncLearnLoadState();
   const titleEl = document.getElementById('panelTitle');
   if (titleEl) titleEl.textContent = activeCitySetId ? 'Practice set' : ((quizMode && quizCfg()) ? quizCfg().Nouns : ((circleMode && circle) ? 'Circle challenge' : 'Cities'));
@@ -8395,6 +8597,7 @@ document.addEventListener('click', closeStatsCountryPanel);
 document.getElementById('countryFilterBtn').addEventListener('click', closeStatsCountryPanel);
 
 function updateSummary() {
+  if (linksGame) { linksRender(); return; }
   const bar = document.getElementById('summaryBar');
   const row = document.getElementById('statusRow');
   row.style.display = found.length === 0 && !activeCitySetId ? 'none' : '';
@@ -8578,6 +8781,7 @@ function modeIconMini(kind) {
     N: ['#a6ecb3', '#4fbf6a', '#2a8f4a', '<path d="M16 7.6c-3.4 0-6 2.6-6 5.9 0 4.3 6 10.7 6 10.7s6-6.4 6-10.7c0-3.3-2.6-5.9-6-5.9z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="16" cy="13.4" r="2.3" fill="#fff"/>'],
     P: ['#ffd98a', '#f5a623', '#c77a0a', '<path d="M15 8L23 10.5L24.5 19L16 16.3Z" fill="#fff" fill-opacity=".4"/><path d="M8 11L15 8L23 10.5L24.5 19L17 24L9 21Z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 16.3L15 8M16 16.3L24.5 19M16 16.3L9 21" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'],
     R: ['#d9b8ff', '#9b6be0', '#5f35a8', '<circle cx="16" cy="16" r="8" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M12.2 16.2l2.7 2.7 5-5.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'],
+    K: ['#9eeae4', '#22b5ad', '#0d6f73', '<g fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" transform="rotate(-45 16 16)"><rect x="6.5" y="12.4" width="11.5" height="7.2" rx="3.6"/><rect x="14" y="12.4" width="11.5" height="7.2" rx="3.6"/></g>'],
     Z: ['#8cc6ff', '#2f86d6', '#14498f', '<circle cx="16" cy="16" r="8" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16" cy="16" r="4.2" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16" cy="16" r="1.5" fill="#fff"/>'],
     L: ['#ffb3bd', '#e8596e', '#a8243f', '<path d="M16 11.2C13.8 9.6 10.9 9.3 8 10v11.4c2.9-.7 5.8-.4 8 1.2 2.2-1.6 5.1-1.9 8-1.2V10c-2.9-.7-5.8-.4-8 1.2zM16 11.2v11.4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>']
   }[kind];
@@ -8599,7 +8803,8 @@ function tintRegionSelect(rk) {
   if (lbl) {   // "<map> — <icon> <current game mode>" (maps with only one way to play just show their name)
     const mapName = (opt && opt.textContent) || (REGIONS[rk] && REGIONS[rk].label) || rk;
     let name = mapName, mode = null, kind = null;
-    if (learnMode) { kind = 'L'; mode = 'Learn!'; }
+    if (linksGame) { kind = "K"; mode = "Links!"; }
+    else if (learnMode) { kind = 'L'; mode = 'Learn!'; }
     else if (activeCitySetId) { kind = 'R'; mode = 'Practice'; }
     else if (quizMode && quizRegion === rk && QUIZ_CFG[rk]) {
       const parts = String(QUIZ_CFG[rk].label || '').split(' — ');
@@ -8968,6 +9173,7 @@ async function showLearnCity(city) {
 }
 let modePickRegion = null; // map ('japan' | 'usa') the open modal is choosing a mode for
 function openModePickModal(rk) {
+  document.getElementById("modePickLinksBtn").style.display = "";
   modePickRegion = rk;
   document.getElementById('modePickLearnBtn').style.display = 'flex';
   const cfg = QUIZ_CFG[rk];
@@ -8991,7 +9197,7 @@ function openModePickModal(rk) {
   const circleBtn = document.getElementById('modePickCircleBtn');
   circleBtn.style.display = ccfg ? '' : 'none';
   if (ccfg) { document.getElementById('modePickCircleTitle').textContent = 'Zones'; document.getElementById('modePickCircleDesc').textContent = 'Guess as many cities as you can in specific locations of this region. 3 rounds, get more points for bigger cities!'; }
-  const activeQuiz = currentRegion === rk ? (learnMode ? '4' : activeCitySetId ? '3' : (circleMode && circleRegion === rk ? '2' : (quizMode && quizRegion === rk ? '1' : '0'))) : null;
+  const activeQuiz = linksGame && rk === linksGame.region ? "5" : currentRegion === rk ? (learnMode ? '4' : activeCitySetId ? '3' : (circleMode && circleRegion === rk ? '2' : (quizMode && quizRegion === rk ? '1' : '0'))) : null;
   document.querySelectorAll('.modepick-opt').forEach(btn => {
     const mode = btn.dataset.setMode === '1' ? '3' : btn.dataset.quiz;
     const isCurrent = activeQuiz !== null && mode === activeQuiz;
@@ -9004,6 +9210,8 @@ function openModePickModal(rk) {
 function closeModePickModal() { document.getElementById('modePickModal').classList.remove('open'); }
 document.querySelectorAll('.modepick-opt').forEach(btn => {
   btn.onclick = () => {
+    if (btn.dataset.quiz === "5") { closeModePickModal(); const lrk = modePickRegion; guardLeaveZones(() => linksStart(lrk)); return; }
+    if (linksGame) linksExit();
     if (btn.dataset.setMode === '1') { closeModePickModal(); openCitySetsModal(); return; }
     const quiz = btn.dataset.quiz === '1';
     const rk = modePickRegion;
@@ -9109,6 +9317,7 @@ document.getElementById('circleTimerClose').onclick = closeCircleTimerModal;
 document.getElementById('circleTimerBack').onclick = () => { const rk = circleTimerRegion; closeCircleTimerModal(); if (rk) openModePickModal(rk); else openMapModal(); };   // ← back to the mode picker
 
 function setRegion(rk, quizWanted, learnWanted = false) {
+  if (linksGame) linksExit();
   setLearnMode(learnWanted && !quizWanted);
   // Keep a practice run separate from the ordinary per-map found list.
   if (activeCitySetId) {
@@ -9144,6 +9353,7 @@ document.getElementById('regionSelect').onchange = e => {
 
 // ─── SETTINGS CONTROLS ───────────────────────────────────────────────────────
 document.getElementById('clearBtn').onclick = () => {
+  if (linksGame) { if (confirm("Start a new Links! game?")) linksStart(); return; }
   const practicing = !!activeCitySetId;   // in a practice set, "Clear all" restarts the set from the beginning
   if (practicing ? (found.length > 0 || revealedCitySetKeys.size > 0) && !confirm('Restart this practice set? Your named and revealed cities will be cleared and you will start again from the beginning.') : (found.length > 0 && !confirm('Clear all cities? This cannot be undone.'))) return;
   found=[]; missed=0;
@@ -9885,6 +10095,7 @@ captureState._fbr = {};
 
 // Restore in-memory game state from a session snapshot
 async function restoreState(snap) {
+  if (linksGame) linksExit();
   setLearnMode(false);
   // Restore settings object
   Object.assign(S, snap.S || {});
@@ -9981,7 +10192,7 @@ function lockIfSaved() {
   if (isSaved) {
     document.getElementById('cityInput').placeholder = 'This session is saved (read-only)';
   } else {
-    document.getElementById('cityInput').placeholder = 'Type a city name and press Enter…';
+    document.getElementById('cityInput').placeholder = linksGame ? 'Type here your answers!' : 'Type a city name and press Enter…';
   }
 }
 
@@ -11474,35 +11685,35 @@ body.skin-sky.night-mode #countryFilterPanel .cf-sep{color:#99adcc;border-top-co
 body.skin-sky.circle-mode #circleBoardBtn{width:38px;height:38px;font-size:19px;border:1px solid rgba(255,255,255,.9);background:linear-gradient(180deg,#fff,#e6f2fd);box-shadow:0 4px 12px rgba(80,140,210,.25),inset 0 1px 0 #fff}
 body.skin-sky.circle-mode #circleBoardBtn:hover{background:linear-gradient(180deg,#fff,#d6e8fc);border-color:#fff}
 /* stats card */
-body.skin-sky.circle-mode:not(.night-mode) #foundGrid .cp-head{top:0;margin:2px 0 0;padding:14px 16px 13px;border:1px solid rgba(255,255,255,.85);border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(236,246,255,.9));box-shadow:0 6px 18px rgba(80,140,210,.18),inset 0 1px 0 #fff}
-body.skin-sky.circle-mode:not(.night-mode) #foundGrid .cp-head.won{background:linear-gradient(180deg,rgba(240,252,244,.95),rgba(220,244,229,.92))}
-body.skin-sky.circle-mode:not(.night-mode) #foundGrid .cp-round{font-size:13.5px;font-weight:700;color:#3d63a8;margin-bottom:4px}
-body.skin-sky.circle-mode:not(.night-mode) #foundGrid .cp-score{font-size:32px;line-height:1.1;font-weight:800;color:#0f2f6e;letter-spacing:-.01em}
-body.skin-sky.circle-mode:not(.night-mode) #foundGrid .cp-max{font-size:19px;font-weight:600;color:#7c9bd0;letter-spacing:0}
-body.skin-sky.circle-mode:not(.night-mode) #foundGrid .cp-sub{font-size:14px;font-weight:500;color:#6f90c6;margin-top:4px}
-body.skin-sky.circle-mode:not(.night-mode) #foundGrid .cp-meta{color:#6f90c6}
+body.skin-sky.circle-mode:not(.night-mode) #foundGrid .cp-head,body.skin-sky.links-mode:not(.night-mode) #foundGrid .cp-head{top:0;margin:2px 0 0;padding:14px 16px 13px;border:1px solid rgba(255,255,255,.85);border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(236,246,255,.9));box-shadow:0 6px 18px rgba(80,140,210,.18),inset 0 1px 0 #fff}
+body.skin-sky.circle-mode:not(.night-mode) #foundGrid .cp-head.won,body.skin-sky.links-mode:not(.night-mode) #foundGrid .cp-head.won{background:linear-gradient(180deg,rgba(240,252,244,.95),rgba(220,244,229,.92))}
+body.skin-sky.circle-mode:not(.night-mode) #foundGrid .cp-round,body.skin-sky.links-mode:not(.night-mode) #foundGrid .cp-round{font-size:13.5px;font-weight:700;color:#3d63a8;margin-bottom:4px}
+body.skin-sky.circle-mode:not(.night-mode) #foundGrid .cp-score,body.skin-sky.links-mode:not(.night-mode) #foundGrid .cp-score{font-size:32px;line-height:1.1;font-weight:800;color:#0f2f6e;letter-spacing:-.01em}
+body.skin-sky.circle-mode:not(.night-mode) #foundGrid .cp-max,body.skin-sky.links-mode:not(.night-mode) #foundGrid .cp-max{font-size:19px;font-weight:600;color:#7c9bd0;letter-spacing:0}
+body.skin-sky.circle-mode:not(.night-mode) #foundGrid .cp-sub,body.skin-sky.links-mode:not(.night-mode) #foundGrid .cp-sub{font-size:14px;font-weight:500;color:#6f90c6;margin-top:4px}
+body.skin-sky.circle-mode:not(.night-mode) #foundGrid .cp-meta,body.skin-sky.links-mode:not(.night-mode) #foundGrid .cp-meta{color:#6f90c6}
 /* empty state: frosted pill with a map pin */
-body.skin-sky.circle-mode:not(.night-mode) #foundGrid .cp-empty{display:flex;align-items:center;gap:10px;margin:2px 0;padding:14px 16px;border-radius:999px;background:rgba(255,255,255,.4);border:1px solid rgba(255,255,255,.6);font-size:13px;line-height:1.3;font-style:italic;color:#6f90c6}
-body.skin-sky.circle-mode #foundGrid .cp-empty::before{content:'';flex:0 0 auto;width:18px;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 22'%3E%3Cpath fill='%237ba3d9' d='M9 0C4.6 0 1 3.5 1 7.9 1 13.6 9 22 9 22s8-8.4 8-14.1C17 3.5 13.4 0 9 0zm0 11a3.1 3.1 0 110-6.2A3.1 3.1 0 019 11z'/%3E%3C/svg%3E") center/contain no-repeat}
+body.skin-sky.circle-mode:not(.night-mode) #foundGrid .cp-empty,body.skin-sky.links-mode:not(.night-mode) #foundGrid .cp-empty{display:flex;align-items:center;gap:10px;margin:2px 0;padding:14px 16px;border-radius:999px;background:rgba(255,255,255,.4);border:1px solid rgba(255,255,255,.6);font-size:13px;line-height:1.3;font-style:italic;color:#6f90c6}
+body.skin-sky.circle-mode #foundGrid .cp-empty::before,body.skin-sky.links-mode #foundGrid .cp-empty::before{content:'';flex:0 0 auto;width:18px;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 22'%3E%3Cpath fill='%237ba3d9' d='M9 0C4.6 0 1 3.5 1 7.9 1 13.6 9 22 9 22s8-8.4 8-14.1C17 3.5 13.4 0 9 0zm0 11a3.1 3.1 0 110-6.2A3.1 3.1 0 019 11z'/%3E%3C/svg%3E") center/contain no-repeat}
 /* bottom action area: frosted tray holding a big pill button */
-body.skin-sky.circle-mode:not(.night-mode) #foundGrid .cp-actions{bottom:0;margin-top:auto;gap:8px;padding:10px;border:1px solid rgba(255,255,255,.85);border-radius:28px;background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(228,241,254,.94));box-shadow:0 6px 18px rgba(80,140,210,.2),inset 0 1px 0 #fff}
-body.skin-sky.circle-mode:not(.night-mode) #foundGrid .cp-actions button{height:46px;padding:0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.9);background:linear-gradient(180deg,#fff,#e3effc);color:#2a6fe0;font-size:15.5px;font-weight:700;box-shadow:0 3px 8px rgba(80,140,210,.2),inset 0 1px 0 #fff;display:flex;align-items:center;justify-content:center;transition:transform .12s,box-shadow .12s}
-body.skin-sky.circle-mode:not(.night-mode) #foundGrid .cp-actions button.primary{border-color:#3b82f0;background:linear-gradient(180deg,#6fb0ff,#3b82f0);color:#fff;box-shadow:0 6px 14px rgba(59,130,240,.42),inset 0 1px 0 rgba(255,255,255,.5)}
-body.skin-sky.circle-mode:not(.night-mode) #foundGrid .cp-actions button:hover{transform:translateY(-1px)}
-body.skin-sky.circle-mode:not(.night-mode) #foundGrid .cp-actions button:active{transform:translateY(0)}
+body.skin-sky.circle-mode:not(.night-mode) #foundGrid .cp-actions,body.skin-sky.links-mode:not(.night-mode) #foundGrid .cp-actions{bottom:0;margin-top:auto;gap:8px;padding:10px;border:1px solid rgba(255,255,255,.85);border-radius:28px;background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(228,241,254,.94));box-shadow:0 6px 18px rgba(80,140,210,.2),inset 0 1px 0 #fff}
+body.skin-sky.circle-mode:not(.night-mode) #foundGrid .cp-actions button,body.skin-sky.links-mode:not(.night-mode) #foundGrid .cp-actions button{height:46px;padding:0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.9);background:linear-gradient(180deg,#fff,#e3effc);color:#2a6fe0;font-size:15.5px;font-weight:700;box-shadow:0 3px 8px rgba(80,140,210,.2),inset 0 1px 0 #fff;display:flex;align-items:center;justify-content:center;transition:transform .12s,box-shadow .12s}
+body.skin-sky.circle-mode:not(.night-mode) #foundGrid .cp-actions button.primary,body.skin-sky.links-mode:not(.night-mode) #foundGrid .cp-actions button.primary{border-color:#3b82f0;background:linear-gradient(180deg,#6fb0ff,#3b82f0);color:#fff;box-shadow:0 6px 14px rgba(59,130,240,.42),inset 0 1px 0 rgba(255,255,255,.5)}
+body.skin-sky.circle-mode:not(.night-mode) #foundGrid .cp-actions button:hover,body.skin-sky.links-mode:not(.night-mode) #foundGrid .cp-actions button:hover{transform:translateY(-1px)}
+body.skin-sky.circle-mode:not(.night-mode) #foundGrid .cp-actions button:active,body.skin-sky.links-mode:not(.night-mode) #foundGrid .cp-actions button:active{transform:translateY(0)}
 
 /* night variant */
-body.skin-sky.circle-mode.night-mode #foundGrid .cp-head{top:0;margin:2px 0 0;padding:14px 16px 13px;border:1px solid rgba(255,255,255,.14);border-radius:24px;background:linear-gradient(180deg,rgba(24,48,92,.92),rgba(16,36,72,.9));box-shadow:0 6px 18px rgba(0,8,30,.4),inset 0 1px 0 rgba(255,255,255,.12)}
-body.skin-sky.circle-mode.night-mode #foundGrid .cp-head.won{background:linear-gradient(180deg,rgba(24,70,48,.92),rgba(18,52,38,.9))}
-body.skin-sky.circle-mode.night-mode #foundGrid .cp-round{font-size:13.5px;font-weight:700;color:#9fbbea;margin-bottom:4px}
-body.skin-sky.circle-mode.night-mode #foundGrid .cp-score{font-size:32px;line-height:1.1;font-weight:800;color:#fff;letter-spacing:-.01em}
-body.skin-sky.circle-mode.night-mode #foundGrid .cp-max{font-size:19px;font-weight:600;color:#7f9fd6;letter-spacing:0}
-body.skin-sky.circle-mode.night-mode #foundGrid .cp-sub,body.skin-sky.circle-mode.night-mode #foundGrid .cp-meta{font-size:14px;font-weight:500;color:#8fabdc}
-body.skin-sky.circle-mode.night-mode #foundGrid .cp-empty{display:flex;align-items:center;gap:10px;margin:2px 0;padding:14px 16px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font-size:13px;line-height:1.3;font-style:italic;color:#8fabdc}
-body.skin-sky.circle-mode.night-mode #foundGrid .cp-actions{bottom:0;margin-top:auto;gap:8px;padding:10px;border:1px solid rgba(255,255,255,.12);border-radius:28px;background:linear-gradient(180deg,rgba(20,42,82,.95),rgba(14,32,64,.95));box-shadow:0 6px 18px rgba(0,8,30,.4),inset 0 1px 0 rgba(255,255,255,.1)}
-body.skin-sky.circle-mode.night-mode #foundGrid .cp-actions button{height:46px;padding:0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:linear-gradient(180deg,#16284a,#112042);color:#9fc0ff;font-size:15.5px;font-weight:700;box-shadow:0 3px 8px rgba(0,8,30,.35),inset 0 1px 0 rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;transition:transform .12s}
-body.skin-sky.circle-mode.night-mode #foundGrid .cp-actions button.primary{border-color:#3b82f0;background:linear-gradient(180deg,#5aa0ff,#2f6fe0);color:#fff;box-shadow:0 6px 14px rgba(47,111,224,.45),inset 0 1px 0 rgba(255,255,255,.35)}
-body.skin-sky.circle-mode.night-mode #foundGrid .cp-actions button:hover{transform:translateY(-1px)}
+body.skin-sky.circle-mode.night-mode #foundGrid .cp-head,body.skin-sky.links-mode.night-mode #foundGrid .cp-head{top:0;margin:2px 0 0;padding:14px 16px 13px;border:1px solid rgba(255,255,255,.14);border-radius:24px;background:linear-gradient(180deg,rgba(24,48,92,.92),rgba(16,36,72,.9));box-shadow:0 6px 18px rgba(0,8,30,.4),inset 0 1px 0 rgba(255,255,255,.12)}
+body.skin-sky.circle-mode.night-mode #foundGrid .cp-head.won,body.skin-sky.links-mode.night-mode #foundGrid .cp-head.won{background:linear-gradient(180deg,rgba(24,70,48,.92),rgba(18,52,38,.9))}
+body.skin-sky.circle-mode.night-mode #foundGrid .cp-round,body.skin-sky.links-mode.night-mode #foundGrid .cp-round{font-size:13.5px;font-weight:700;color:#9fbbea;margin-bottom:4px}
+body.skin-sky.circle-mode.night-mode #foundGrid .cp-score,body.skin-sky.links-mode.night-mode #foundGrid .cp-score{font-size:32px;line-height:1.1;font-weight:800;color:#fff;letter-spacing:-.01em}
+body.skin-sky.circle-mode.night-mode #foundGrid .cp-max,body.skin-sky.links-mode.night-mode #foundGrid .cp-max{font-size:19px;font-weight:600;color:#7f9fd6;letter-spacing:0}
+body.skin-sky.circle-mode.night-mode #foundGrid .cp-sub,body.skin-sky.circle-mode.night-mode #foundGrid .cp-meta,body.skin-sky.links-mode.night-mode #foundGrid .cp-sub,body.skin-sky.links-mode.night-mode #foundGrid .cp-meta{font-size:14px;font-weight:500;color:#8fabdc}
+body.skin-sky.circle-mode.night-mode #foundGrid .cp-empty,body.skin-sky.links-mode.night-mode #foundGrid .cp-empty{display:flex;align-items:center;gap:10px;margin:2px 0;padding:14px 16px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font-size:13px;line-height:1.3;font-style:italic;color:#8fabdc}
+body.skin-sky.circle-mode.night-mode #foundGrid .cp-actions,body.skin-sky.links-mode.night-mode #foundGrid .cp-actions{bottom:0;margin-top:auto;gap:8px;padding:10px;border:1px solid rgba(255,255,255,.12);border-radius:28px;background:linear-gradient(180deg,rgba(20,42,82,.95),rgba(14,32,64,.95));box-shadow:0 6px 18px rgba(0,8,30,.4),inset 0 1px 0 rgba(255,255,255,.1)}
+body.skin-sky.circle-mode.night-mode #foundGrid .cp-actions button,body.skin-sky.links-mode.night-mode #foundGrid .cp-actions button{height:46px;padding:0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:linear-gradient(180deg,#16284a,#112042);color:#9fc0ff;font-size:15.5px;font-weight:700;box-shadow:0 3px 8px rgba(0,8,30,.35),inset 0 1px 0 rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;transition:transform .12s}
+body.skin-sky.circle-mode.night-mode #foundGrid .cp-actions button.primary,body.skin-sky.links-mode.night-mode #foundGrid .cp-actions button.primary{border-color:#3b82f0;background:linear-gradient(180deg,#5aa0ff,#2f6fe0);color:#fff;box-shadow:0 6px 14px rgba(47,111,224,.45),inset 0 1px 0 rgba(255,255,255,.35)}
+body.skin-sky.circle-mode.night-mode #foundGrid .cp-actions button:hover,body.skin-sky.links-mode.night-mode #foundGrid .cp-actions button:hover{transform:translateY(-1px)}
 
 /* ZONES: nothing sits beside the info message (the normal-game summary pill is hidden), so it can use the whole map width */
 body.circle-mode #statusRow{display:none !important}
