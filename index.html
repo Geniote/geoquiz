@@ -8800,6 +8800,15 @@ function learnCleanParagraph(p) {
   copy.querySelectorAll('[style]').forEach(e=>{if(/display\s*:\s*none|visibility\s*:\s*hidden/i.test(e.getAttribute('style')))e.remove();});
   return copy.textContent.replace(/\(\s*\)/g,'').replace(/\(\s*[;,:\s]+\)/g,'').replace(/\s+/g,' ').trim();
 }
+// Split only at punctuation followed by a space, so decimals ("3.5 million") stay whole.
+function learnSentences(text) {
+  return text.split(/(?<=[.!?])(?<!\b(?:St|Mt|Dr|Sr|Sra|Sta|Sto|Ft|ca|c|approx|vs|No|e\.g|i\.e|U\.S|\p{Lu})\.)\s+/u);
+}
+// A translation must not lose the decimal separator of any figure ("3,5" must not become "35").
+function learnSameFigures(source, translated) {
+  const t = translated.replace(/(\d),(\d)/g, '$1.$2');
+  return (source.match(/\d+[.,]\d+/g) || []).every(n => t.includes(n.replace(',', '.')));
+}
 function learnValidFact(v) {
   if(v.length<55||v.length>310||!/[.!?]$/.test(v))return false;
   if(/<\/?[a-z][^>]*>|[{}]|(?:font-size|font-family|line-height|background-color|display|margin|padding)\s*:|IPA-label|\b(?:undefined|null)\s*[:=]/i.test(v))return false;
@@ -8895,14 +8904,14 @@ async function showLearnCity(city) {
     };
     const pool=[]; const localSentences=[];
     let section='', topic='', paragraph=0;
-    for(const p of doc.querySelectorAll('h2,h3,h4,h5,h6,p')){if(p.tagName!=='P'){section=p.textContent.trim();if(p.tagName==='H2')topic=section;continue;}paragraph++;if(p.closest('table,.infobox,.navbox,.hatnote,.reference'))continue;const txt=learnCleanParagraph(p);for(const t of txt.match(/[^.!?]+(?:[.!?]+(?=\s|$)|$)/g)||[]){const v=t.trim();if(!learnValidFact(v))continue;if(lang!=='en'){localSentences.push({v,section,topic,paragraph});continue;}const candidate=makeCandidate(v,section,topic,paragraph);if(candidate)pool.push(candidate);}}
+    for(const p of doc.querySelectorAll('h2,h3,h4,h5,h6,p')){if(p.tagName!=='P'){section=p.textContent.trim();if(p.tagName==='H2')topic=section;continue;}paragraph++;if(p.closest('table,.infobox,.navbox,.hatnote,.reference'))continue;const txt=learnCleanParagraph(p);for(const t of learnSentences(txt)){const v=t.trim();if(!learnValidFact(v))continue;if(lang!=='en'){localSentences.push({v,section,topic,paragraph});continue;}const candidate=makeCandidate(v,section,topic,paragraph);if(candidate)pool.push(candidate);}}
     async function renderFacts(){
       if(lang!=='en'){
         // Prefer sentences with dates, superlatives, heritage or cultural markers.
         const hint=/UNESCO|\b\d{3,4}\b|naj|ältest|erst|größ|premier|plus ancien|primer|más antigu|primeir|mais antig|maior|menor|únic|patrimônio|património|fundad|conhecid|lenda|tradiç|перв|старей|най|legende|legend|festival|festiv|tradit|muse|музе|ilha|rio|fronteira|vulc|pen[ií]nsul|conflu|lagun|island|river|border|insel|fluss|rivière|fleuve|île|wysp|rzek/i;
         const ranked=localSentences.filter((x,i,a)=>a.findIndex(y=>y.v===x.v)===i).sort((a,b)=>(Number(!b.topic)*3+Number(localIdentity.test(b.v))*3+Number(hint.test(b.v)))-(Number(!a.topic)*3+Number(localIdentity.test(a.v))*3+Number(hint.test(a.v))));
         const shortlist=ranked.filter(x=>!x.topic).slice(0,3);const usedSections=new Set(shortlist.map(x=>x.topic||x.section));for(const x of ranked){const key=x.topic||x.section;if(usedSections.has(key))continue;shortlist.push(x);usedSections.add(key);if(shortlist.length===12)break;}for(const x of ranked){if(shortlist.length===12)break;if(!shortlist.includes(x))shortlist.push(x);}
-        for(const candidate of shortlist){const {v,section,topic,paragraph}=candidate;if(!valid())return;try{const translated=(await learnTranslate(v,lang)).trim();if(!learnValidFact(translated))continue;const item=makeCandidate(translated,section,topic,paragraph);if(item)pool.push(item);}catch(e){}}
+        for(const candidate of shortlist){const {v,section,topic,paragraph}=candidate;if(!valid())return;try{const translated=(await learnTranslate(v,lang)).trim();if(!learnValidFact(translated)||!learnSameFigures(v,translated))continue;const item=makeCandidate(translated,section,topic,paragraph);if(item)pool.push(item);}catch(e){}}
       }
       if(!valid())return;
     // Keep the original interest scores; diversify the final selection.
