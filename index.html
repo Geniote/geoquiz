@@ -6560,21 +6560,134 @@ function linksBank(rk) {
   const caps=new Map(rows.filter(c=>c.isCapital&&UN_COUNTRIES.has(c.country)).map(c=>[c.country,c.pop]));
   add(2,'Non-capital cities larger than their national capital',c=>!c.isCapital&&caps.has(c.country)&&c.pop>caps.get(c.country));
   add(2,'National capitals in the Southern Hemisphere',c=>c.isCapital&&UN_COUNTRIES.has(c.country)&&c.lat<0,null,[0]);
+  // Extra categories from the Links! design document that only need the city data.
+  const L=s=>new Set(s.split(' '));
+  const un=c=>UN_COUNTRIES.has(c.country);
+  for(const [n,s] of [['Africa','DZ AO BJ BW BF BI CM CV CF TD KM CG CD CI DJ EG GQ ER SZ ET GA GM GH GN GW KE LS LR LY MG MW ML MR MU MA MZ NA NE NG RW ST SN SC SL SO ZA SS SD TZ TG TN UG ZM ZW'],['Asia','AF AM AZ BH BD BT BN KH CN GE IN ID IR IQ IL JP JO KZ KW KG LA LB MY MV MN MM NP KP OM PK PH QA SA SG KR LK SY TW TJ TH TL TM AE UZ VN YE PS'],['South America','AR BO BR CL CO EC GY PY PE SR UY VE'],['Oceania','AU FJ KI MH FM NR NZ PW PG WS SB TO TV VU']]){const set=L(s);add(0,'Cities in '+n,c=>set.has(c.country),'continent');}
+  for(const [lv,title,family,s] of [
+    [1,'Cities in landlocked countries',null,'AF AD AM AT AZ BY BT BO BW BF BI CF TD CZ SZ ET HU KZ XK KG LA LS LI LU MW ML MD MN NP NE MK PY RW SM RS SK SS CH TJ TM UG UZ VA ZM ZW'],
+    [1,'Cities in island countries',null,'AG BS BH BB CV KM CU CY DM DO FJ GD HT IS ID IE JM JP KI MG MV MT MH MU FM NR NZ PW PG PH KN LC VC WS ST SC SG SB LK TW TL TO TT TV GB VU'],
+    [1,'Cities in European Union countries','union','AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE'],
+    [1,'Cities in NATO countries','union','AL BE BG CA HR CZ DK EE FI FR DE GR HU IS IT LV LT LU ME NL MK NO PL PT RO SK SI ES SE TR GB US'],
+    [1,'Cities in countries that use the euro','currency','AT BE BG HR CY EE FI FR DE GR IE IT LV LT LU MT NL PT SK SI ES AD MC SM VA ME XK']]){const set=L(s);add(lv,title,c=>set.has(c.country),family);}
+  for(const [s,n] of [['CA','California'],['TX','Texas'],['FL','Florida'],['NY','New York State']])add(1,'Cities in '+n,c=>c.country==='US'&&c.admin1===s,'state');
+  for(const n of [50000,100000])add(1,'Cities with fewer than '+n.toLocaleString('en-US')+' inhabitants',c=>c.pop<n,'fewer');
+  const byCountry={};for(const c of rows)(byCountry[c.country]=byCountry[c.country]||[]).push(c);
+  const second=new Set(Object.values(byCountry).map(l=>l.sort((a,b)=>b.pop-a.pop)[1]).filter(Boolean).map(citySetKey));
+  add(1,'Second most populated city of its country',c=>second.has(citySetKey(c)));
+  add(0,'Cities in the Northern Hemisphere',c=>c.lat>0,'hemisphere',[0]);
+  add(0,'Cities in the Western Hemisphere',c=>c.lon<0,'hemisphere');
+  add(1,'Cities within 5° of the Equator',c=>Math.abs(c.lat)<=5,null,[5,-5]);
+  for(const [n,la,lo] of [['London',51.51,-0.13],['Cairo',30.04,31.24],['Tokyo',35.68,139.69],['New York',40.71,-74.01]]){
+    add(1,'Cities south of '+n,c=>c.lat<la,'direction',[la]);
+    const km=c=>{const r=Math.PI/180,h=Math.sin((c.lat-la)*r/2)**2+Math.cos(la*r)*Math.cos(c.lat*r)*Math.sin((c.lon-lo)*r/2)**2;return 12742*Math.asin(Math.sqrt(h));};
+    add(1,'Cities less than 500 km from '+n,c=>km(c)<500,'distance');
+  }
+  for(const e of ['a','n','o','s'])add(0,'Cities ending with '+e.toUpperCase(),c=>c.nameF.endsWith(e),'ending');
+  add(0,'Cities starting with a vowel',c=>/^[aeiou]/.test(c.nameF));
+  for(const [lv,title,re] of [
+    [0,'Cities named after a saint',/^(san|santa|santo|sant|sankt|saint|sainte|sao|st\.?)[ -]/],
+    [1,'Cities with “New” in their name (New, Nueva, Nowy…)',/(^|[ -])(new|nueva|nuevo|nova|novo|nowy|nowa|nouveau|neu)([ -]|$)/],
+    [0,'Cities with “Port” in their name (Port, Puerto, Porto…)',/(^|[ -])(port|puerto|porto)([ -]|$)/],
+    [1,'Cities with a bridge in their name',/bridge|bruck|brucke|brugge|(^|[ -])(puente|ponte|pont|most)([ -]|$)/],
+    [1,'Cities with a castle or fort in their name',/castle|castel|castro|castillo|chateau|(^|[ -])(fort|burg)|burg$/],
+    [1,'Cities with a compass point in their name',/(^|[ -])(north|south|east|west|norte|este|oeste|nord|sud|ost)([ -]|$)/],
+    [2,'Cities with a number in their name',/\d|(^|[ -])(one|two|three|four|five|seven|dos|tres|cuatro|cinco|siete|trois|quatre)([ -]|$)/],
+    [2,'Cities with a colour in their name',/(^|[ -])(red|white|black|green|blue|blanca|blanco|verde|negro|rojo|azul)([ -]|$)/]])add(lv,title,c=>re.test(c.nameF));
+  const spread=new Map();for(const c of rows){if(!spread.has(c.nameF))spread.set(c.nameF,new Set());spread.get(c.nameF).add(c.country);}
+  add(1,'Cities that share their name with a city in another country',c=>spread.get(c.nameF).size>1);
+  // Curated lists stored in the game (country:name|alternative name).
+  const listed=(level,title,family,list)=>{const keys=new Set();for(const item of list.split(',')){const [cc,n]=item.split(':'),names=n.split('|');const hit=rows.filter(c=>c.country===cc&&(names.includes(c.nameF)||names.includes(c.asciiF))).sort((a,b)=>b.pop-a.pop)[0];if(hit)keys.add(citySetKey(hit));}if(keys.size>=8)bank.push({level,title,keys,family});return list;};
+  const rivers=[
+    ['Danube','DE:ulm,DE:ingolstadt,DE:regensburg,DE:passau,AT:linz,AT:vienna|wien,AT:krems|krems an der donau,SK:bratislava,HU:gyor,HU:budapest,HU:dunaujvaros,HR:vukovar,RS:novi sad,RS:belgrade|beograd,RS:smederevo,BG:vidin,BG:ruse,RO:galati,RO:braila,RO:drobeta-turnu severin,RO:giurgiu'],
+    ['Rhine','CH:basel,FR:strasbourg,DE:karlsruhe,DE:speyer,DE:mannheim,DE:ludwigshafen|ludwigshafen am rhein,DE:worms,DE:mainz,DE:wiesbaden,DE:koblenz,DE:bonn,DE:cologne|koln,DE:leverkusen,DE:dusseldorf,DE:neuss,DE:krefeld,DE:duisburg,NL:arnhem,NL:nijmegen'],
+    ['Nile','EG:cairo,EG:giza,EG:luxor,EG:aswan,EG:asyut,EG:sohag,EG:minya|al minya,EG:beni suef|bani suwayf,EG:qena|qina,SD:khartoum,SD:omdurman,SD:atbara,SS:juba,UG:jinja'],
+    ['Volga','RU:tver,RU:rybinsk,RU:yaroslavl,RU:kostroma,RU:nizhny novgorod|nizhniy novgorod,RU:cheboksary,RU:kazan,RU:ulyanovsk,RU:samara,RU:tolyatti|togliatti,RU:syzran,RU:saratov,RU:engels,RU:kamyshin,RU:volgograd,RU:astrakhan'],
+    ['Vistula','PL:krakow,PL:tarnobrzeg,PL:sandomierz,PL:pulawy,PL:warsaw|warszawa,PL:plock,PL:wloclawek,PL:torun,PL:bydgoszcz,PL:grudziadz,PL:tczew'],
+    ["Amazon","PE:iquitos,PE:nauta,CO:leticia,BR:tabatinga,BR:tefe,BR:coari,BR:manacapuru,BR:itacoatiara,BR:parintins,BR:obidos,BR:santarem,BR:macapa"],
+    ["Yangtze","CN:yibin,CN:luzhou,CN:chongqing,CN:yichang,CN:jingzhou,CN:yueyang,CN:wuhan,CN:jiujiang,CN:anqing,CN:wuhu,CN:nanjing,CN:zhenjiang,CN:nantong,CN:shanghai"],
+    ["Mississippi","US:minneapolis,US:saint paul|st. paul,US:la crosse,US:dubuque,US:davenport,US:quincy,US:saint louis|st. louis,US:cape girardeau,US:memphis,US:greenville,US:vicksburg,US:natchez,US:baton rouge,US:new orleans"],
+    ["Yellow River","CN:lanzhou,CN:yinchuan,CN:wuzhong,CN:wuhai,CN:baotou,CN:sanmenxia,CN:luoyang,CN:zhengzhou,CN:kaifeng,CN:jinan,CN:binzhou,CN:dongying"],
+    ["Ganges","IN:haridwar,IN:farrukhabad,IN:kanpur,IN:prayagraj|allahabad,IN:mirzapur,IN:varanasi,IN:ghazipur,IN:buxar,IN:patna,IN:munger,IN:bhagalpur"],
+    ["Indus","PK:dera ismail khan,PK:dera ghazi khan,PK:attock,PK:mianwali,PK:sukkur,PK:rohri,PK:larkana,PK:hyderabad,PK:kotri,PK:thatta,IN:leh"],
+    ["Congo River","CD:kinshasa,CG:brazzaville,CD:kisangani,CD:mbandaka,CD:matadi,CD:boma,CD:lisala,CD:bumba,CD:ubundu,CD:kindu,CG:impfondo,CG:mossaka"],
+    ["Niger River","ML:bamako,ML:koulikoro,ML:segou,ML:mopti,ML:gao,NE:niamey,GN:kankan,GN:siguiri,NG:lokoja,NG:onitsha,NG:asaba,ML:timbuktu"],
+    ["Mekong","CN:jinghong,LA:luang prabang,LA:vientiane,LA:savannakhet,LA:pakse,TH:nong khai,TH:nakhon phanom,TH:mukdahan,KH:kratie,KH:stung treng,KH:kampong cham,KH:phnom penh,VN:can tho,VN:my tho,VN:long xuyen,VN:vinh long"],
+    ["Paraná","AR:rosario,AR:parana,AR:santa fe,AR:corrientes,AR:posadas,AR:san nicolas de los arroyos,AR:zarate,AR:san pedro,AR:goya,PY:encarnacion,PY:ciudad del este,BR:foz do iguacu"],
+    ["Seine","FR:troyes,FR:melun,FR:paris,FR:boulogne-billancourt,FR:saint-denis,FR:argenteuil,FR:mantes-la-jolie,FR:vernon,FR:rouen,FR:le havre,FR:corbeil-essonnes"],
+    ["Elbe","CZ:hradec kralove,CZ:pardubice,CZ:usti nad labem,CZ:decin,CZ:melnik,DE:pirna,DE:dresden,DE:meissen,DE:riesa,DE:torgau,DE:wittenberg|lutherstadt wittenberg,DE:dessau,DE:magdeburg,DE:hamburg"],
+    ["Dnieper","RU:smolensk,BY:orsha,BY:mogilev|mahilyow,UA:kyiv|kiev,UA:cherkasy,UA:kremenchuk,UA:dnipro,UA:zaporizhzhya|zaporizhzhia,UA:nikopol,UA:kherson"],
+    ["Don","RU:novomoskovsk,RU:dankov,RU:lebedyan,RU:zadonsk,RU:liski,RU:pavlovsk,RU:kalach-na-donu,RU:volgodonsk,RU:semikarakorsk,RU:aksay,RU:rostov-on-don|rostov-na-donu,RU:azov"],
+    ["Tagus","ES:aranjuez,ES:toledo,ES:talavera de la reina,PT:abrantes,PT:santarem,PT:vila franca de xira,PT:lisbon|lisboa,PT:almada,PT:barreiro"],
+    ["Po","IT:turin|torino,IT:moncalieri,IT:chivasso,IT:casale monferrato,IT:piacenza,IT:cremona,IT:casalmaggiore,IT:ferrara,IT:san mauro torinese,IT:settimo torinese"],
+    ["Rhône","CH:geneva|geneve,CH:sion,CH:martigny,FR:lyon,FR:vienne,FR:valence,FR:montelimar,FR:avignon,FR:arles,FR:villeurbanne"],
+    ["Loire","FR:le puy-en-velay,FR:roanne,FR:nevers,FR:orleans,FR:blois,FR:amboise,FR:tours,FR:saumur,FR:nantes,FR:saint-nazaire"],
+    ["Oder","CZ:ostrava,PL:raciborz,PL:opole,PL:brzeg,PL:olawa,PL:wroclaw,PL:glogow,PL:nowa sol,DE:frankfurt (oder)|frankfurt an der oder,DE:eisenhuttenstadt,DE:schwedt,PL:szczecin"],
+    ["Euphrates","TR:erzincan,SY:raqqa|ar raqqah,SY:deir ez-zor|dayr az zawr,IQ:ramadi|ar ramadi,IQ:fallujah|al fallujah,IQ:hillah|al hillah,IQ:samawah|as samawah,IQ:nasiriyah|an nasiriyah,IQ:hit,IQ:haditha,TR:birecik"],
+    ["Tigris","TR:diyarbakir,TR:cizre,IQ:mosul|al mawsil,IQ:tikrit,IQ:samarra,IQ:baghdad,IQ:kut|al kut,IQ:amarah|al amarah,IQ:basrah|al basrah,IQ:bayji"],
+    ["Missouri","US:great falls,US:bismarck,US:pierre,US:yankton,US:sioux city,US:omaha,US:council bluffs,US:saint joseph|st. joseph,US:kansas city,US:jefferson city,US:saint charles|st. charles"],
+    ["Ohio River","US:pittsburgh,US:wheeling,US:parkersburg,US:huntington,US:ashland,US:portsmouth,US:cincinnati,US:covington,US:louisville,US:owensboro,US:evansville,US:paducah"],
+    ["Ob","RU:biysk,RU:barnaul,RU:kamen-na-obi,RU:berdsk,RU:novosibirsk,RU:kolpashevo,RU:strezhevoy,RU:nizhnevartovsk,RU:surgut,RU:nefteyugansk,RU:salekhard"],
+    ["Ebro","ES:miranda de ebro,ES:haro,ES:logrono,ES:calahorra,ES:alfaro,ES:tudela,ES:zaragoza,ES:caspe,ES:tortosa,ES:amposta"]];
+  rivers.forEach(([n,l])=>listed(1,'Cities on the '+n,'river',l));
+  listed(0,'Cities that have hosted the Olympic Games','olympics','GR:athens,FR:paris,FR:chamonix|chamonix-mont-blanc,FR:grenoble,FR:albertville,US:saint louis|st. louis,US:los angeles,US:lake placid,US:atlanta,US:salt lake city,GB:london,SE:stockholm,BE:antwerp|antwerpen,NL:amsterdam,CH:saint moritz|st. moritz|sankt moritz,DE:berlin,DE:munich|munchen,DE:garmisch-partenkirchen,FI:helsinki,AU:melbourne,AU:sydney,IT:rome,IT:turin|torino,IT:milan|milano,IT:cortina d\'ampezzo,JP:tokyo,JP:sapporo,JP:nagano,MX:mexico city,CA:montreal,CA:calgary,CA:vancouver,RU:moscow,RU:sochi,KR:seoul,KR:pyeongchang,ES:barcelona,CN:beijing,BR:rio de janeiro,NO:oslo,NO:lillehammer,AT:innsbruck,BA:sarajevo');
   return bank;
 }
+// Links! river data: downloaded from Wikidata in the background and kept in this browser for 30 days.
+const linksFetch=(query,ms)=>Promise.race([fetch('https://query.wikidata.org/sparql?format=json&query='+encodeURIComponent(query),{headers:{Accept:'application/sparql-results+json'}}),new Promise((_,no)=>setTimeout(()=>no(Error('TimeoutError')),ms))]);
+const linksRiverData={"Cities on the Danube":{"at":0,"ids":["664903","856307","682020","730760","846695","665637","731318","676676","666322","685479","726941","664773","12060371","2879331","837380","673873","686633","674106","668211","671573","733424","793838","670457","865413","733072","676534","732511","2884639","663152","2894869","731505","2779549","7576448","2774982","784526","731813","2931741","10942255","673872","7282972","2818032","2904850","7282971","7282973","2782833","2815591","8334754","10126511","839373","989129","3324083","3333528","9986359","2771991","2779548","2765736","2828101","3059284","792680","728782","688750","3194360","730013","3322723","726141","686692","792651","3058749","727523","727221","3307128","6559493","728565","3054643","669148","725904","3059436","719819","3058213","725905","729581","726534","675496","3051537","3199128","3047474","733359","8334609","8334909","2761369","3044679","733357","7871719","6559196","3044484","3306132","3057757","3053438","3054266","3058330","3061261","3060972","3059760","3053163","3333515","3220833","6558423","2782113","2814751","3047210","3048434","6558236","8334707","2762137","8334738","8334712","3057568","6559197","6559212","6556611","2820256","2772400","6556451","6556688","6558243","6559031","3057379","6558831","6559033","6557187","6558174","12217088","6558407","8334944","6556452","2782315","666308","2770400","2599203","725927","665176","845149","682019","665174","677906","684982","692881","669824","3322701","726054","3324081","675847","3333502","688124","664016","730011","2779469"]},"Cities on the Rhine":{"at":0,"ids":["2845595","2860661","2847607","2818182","2841900","2956903","6441564","6441545","3011419","2969046","6441565","6441595","6441493","7285136","2923810","3315351","2859998","2863193","2885808","2859209","2896511","2911071","2882833","2892098","2905578","2916201","6698591","2873671","2948243","2892631","6695164","8015562","2953700","2843392","2854270","2854738","2852863","6441439","6553827","2932808","2948820","2860104","2926066","2924379","2990368","6441600","6441656","2914500","3027570","8593865","2755433","2848014","7286892","2659061","2868511","2917953","6558152","2842225","6455230","6557759","6557927","6614074","6450645","6450641","3032712","6450664","6450644","6557764","6557850","2659081","6557889","6557871","6558906","6559113","3042072","6544269","2759661","7287152","7287334","3247910","6691073","3016730","6441475","3247467","2759660","2951860","2953481","2937790","6691072","2660802","7287389","2809346","7287053","7287160","2892794","2661169","6441091","6450622","2873891","2983761","7285118","2886946","2991606","2973783","7287228","6557561","3005422","2660042","3231901","2973697","3005948","3036643","6454552","3231903","3247450","3247451","2874225","2812636","2782113","7286026","7286213","6558108","3220990","2934246","6553022","6559111","3013199","3012979","7285659","7287070","3042030","3042031","2996888","6450576","6450625","6441112","2989724","6441271","2975199","2995936","6441242","2986734","6441101","6614771","6615249","3019865","7285259","6441070","2658912","7287277","7286278","6558146","3042058","7286607","8593856","6559164","12060364","7287227","7287638","6559096","2658049","7286419","7286709","2660763","7285647","8505040","7287482","7286481","2661016","7285064","7285374","3247908","6557494","7285515","7285707","7285161"]},"Cities on the Nile":{"at":0,"ids":["347342","359792","347296","352976","359790","349717","361121","377934","353183","358853","373303","378542","346165","355635","365620","350317","346337","359783","359212","347789","355449","379252","362973","359173","360630","355795","350173","346148","360686","357994","367525","369927","8426504"]},"Cities on the Volga":{"at":0,"ids":["499717","548652","468902","564719","875271","500004","482283","479022","499099","553343","544511","497094","465554","463835","472757","560735","487838","551487","580497","572665","498507","515938","520555","498677","506205","480060","563167","479123","6710929","7043850"]},"Cities on the Vistula":{"at":0,"ids":["766571","3103072","12572267","7531264","3094802","3085172","3091823","758470","3084074","3084483","758605","753611","761652","12572276","3083271","3090907","3090660","798544","762875","3081874","773357","3088825","771870","3086595","3092472","770441","3089658","763545","763903","753142","769717","763556","3082751","758175","3098040","3081741","776677","3089908","3097987","3096401","773759","767814","3081604","770001","773751","763676","3101795","763120","762788","769539","760924","769981","776029","759603","756092","755726","756135","771867","754069","757388","776403","764484","757033","769345","770706","776103","3099434","3080075","766042","762649","3085786","7531479","7532268","3101076","3098218","3098725","7530813","3101426","7533362","3099095","754451","3100266","3098035","775756","3103365","3080984","3103148","3085807","7531633","6545347","6545348","3100156","3098815","3099127","12572271","12572263","12572275","12572264","3102014","7532586","7532549","3103169","12572277"]}},linksRiverBusy={};
+// [title, level, family, SPARQL pattern that binds ?city]
+const onWater=id=>`?city wdt:P206 wd:${id}.`, waterOf=type=>`?w wdt:P31 wd:${type}. ?city wdt:P206 ?w.`;
+const altitude=test=>`?city wdt:P1082 ?pop; p:P2044/psn:P2044/wikibase:quantityAmount ?alt. FILTER(?pop>5000 && ?alt${test})`;
+const LINKS_RIVERS=[
+ ...[['Danube','Q1653'],['Rhine','Q584'],['Nile','Q3392'],['Volga','Q626'],['Vistula','Q548']].map(([n,id])=>['Cities on the '+n,1,'river',onWater(id)]),
+ ['Coastal cities',0,'coast',`VALUES ?type { wd:Q165 wd:Q9430 } ?w wdt:P31 ?type. ?city wdt:P206 ?w.`],
+ ['Cities on a lake',1,'lake',waterOf('Q23397')],
+ ['Cities on islands',1,'island',`?i wdt:P31 wd:Q23442. ?city wdt:P706 ?i.`],
+ ['Cities above 2,000 metres',2,'altitude',altitude('>2000')],
+ ['Cities below sea level',2,'altitude',altitude('<0')],
+ ['Cities that have hosted the Olympic Games',0,'olympics',`?g wdt:P31/wdt:P279* wd:Q5389; wdt:P276 ?city.`],
+ ['Cities with a UNESCO World Heritage Site',1,'unesco',`?site wdt:P1435 wd:Q9259; wdt:P131 ?city.`],
+ ['Cities with a university founded before 1500',2,'university',`?u wdt:P31/wdt:P279* wd:Q3918; wdt:P571 ?d; wdt:P131|wdt:P159 ?city. FILTER(YEAR(?d)<1500)`],
+ ['Cities with an international airport',1,'airport',`?a wdt:P31 wd:Q644371; wdt:P931 ?city.`],
+ ['Cities where a battle took place',1,'battle',`?b wdt:P31 wd:Q178561; wdt:P276 ?city.`],
+ ['Cities where a treaty was signed',2,'treaty',`?t wdt:P31 wd:Q131569; wdt:P1071|wdt:P276 ?city.`],
+ ['Former capital cities',1,'former',`?city p:P1376 ?st. ?st pq:P582 ?end.`]
+];
+async function linksRiversRefresh(){
+ for(const [title,level,family,pattern] of LINKS_RIVERS){
+  if(!linksRiverData[title]?.at){try{const v=JSON.parse(localStorage.getItem('linksRiver:'+title));if(v&&Array.isArray(v.ids))linksRiverData[title]=v;}catch(e){}}
+  if(linksRiverBusy[title]||(linksRiverData[title]&&Date.now()-linksRiverData[title].at<2592e6))continue;
+  linksRiverBusy[title]=true;
+  const query=`SELECT DISTINCT ?geo WHERE { ${pattern} ?city wdt:P1566 ?geo. }`;
+  try{const r=await linksFetch(query,60000);
+   if(!r.ok)throw Error('HTTP '+r.status);const ids=(await r.json()).results.bindings.map(b=>b.geo.value);
+   if(ids.length){linksRiverData[title]={at:Date.now(),ids};try{localStorage.setItem('linksRiver:'+title,JSON.stringify(linksRiverData[title]));}catch(e){}}
+  }catch(e){console.warn('Links! '+title+' ERROR: '+e.name+' '+e.message);}
+  linksRiverBusy[title]=false;
+  console.log('Links! '+title+': '+(linksRiverData[title]?linksRiverData[title].ids.length:'sin datos'));
+  await new Promise(ok=>setTimeout(ok,1000));
+ }
+}
+function linksRiverBank(){
+ linksRiversRefresh();
+ const available=new Set(cityDB.map(citySetKey));
+ return LINKS_RIVERS.filter(([t])=>linksRiverData[t]).map(([title,level,family])=>({level,title,family,keys:new Set(linksRiverData[title].ids.map(x=>'id:'+x).filter(x=>available.has(x)))}));
+}
+setTimeout(linksRiversRefresh,3000);
 let linksWikiCache=null;
 async function linksWikiBank(){
  if(linksWikiCache)return linksWikiCache;
  const result=[];
  // Structured Wikidata links to GeoNames IDs, not text keyword matching.
  const query=`SELECT DISTINCT ?geo ?kind WHERE { VALUES (?class ?kind) { (wd:Q5503 "metro") (wd:Q156467 "tram") } ?system wdt:P31/wdt:P279* ?class; wdt:P131 ?city. ?city wdt:P1566 ?geo. } LIMIT 12000`;
- try{const response=await fetch('https://query.wikidata.org/sparql?format=json&query='+encodeURIComponent(query),{signal:AbortSignal.timeout(4500),headers:{Accept:'application/sparql-results+json'}});if(!response.ok)throw Error('Wikidata');const data=await response.json();const available=new Set(cityDB.map(citySetKey));for(const kind of ['metro','tram']){const keys=new Set(data.results.bindings.filter(x=>x.kind.value===kind).map(x=>'id:'+x.geo.value).filter(x=>available.has(x)));if(keys.size>=8)result.push({level:1,title:kind==='metro'?'Cities with a metro system':'Cities with a tram system',keys,family:kind});} linksWikiCache=result;}catch(e){/* Offline fallback: only locally verifiable questions. */}return result;
+ try{const response=await linksFetch(query,4500);if(!response.ok)throw Error('Wikidata');const data=await response.json();const available=new Set(cityDB.map(citySetKey));for(const kind of ['metro','tram']){const keys=new Set(data.results.bindings.filter(x=>x.kind.value===kind).map(x=>'id:'+x.geo.value).filter(x=>available.has(x)));if(keys.size>=8)result.push({level:1,title:kind==='metro'?'Cities with a metro system':'Cities with a tram system',keys,family:kind});} linksWikiCache=result;}catch(e){/* Offline fallback: only locally verifiable questions. */}return result;
 }
 // Links! question memory: questions already shown are less likely to be drawn again; the memory resets once every question has appeared.
 const linksSeenCache={};
 function linksSeenGet(rk){if(linksSeenCache[rk])return linksSeenCache[rk];let a=[];try{a=JSON.parse(localStorage.getItem('linksSeen:'+rk)||'[]');}catch(e){}return linksSeenCache[rk]=new Set(Array.isArray(a)?a:[]);}
 function linksSeenSave(rk){try{localStorage.setItem('linksSeen:'+rk,JSON.stringify([...linksSeenGet(rk)]));}catch(e){}}
-function linksMarkSeen(q){const g=linksGame;if(!g||!q)return;const seen=linksSeenGet(g.region);seen.add(q.title);if(g.bankTitles.every(t=>seen.has(t)))seen.clear();linksSeenSave(g.region);}
+function linksMarkSeen(q){const g=linksGame;if(!g||!q)return;const seen=linksSeenGet(g.region);seen.delete(q.title);seen.add(q.title);linksSeenSave(g.region);}
 async function linksStart(rk){
  rk=(typeof rk==='string'&&REGIONS[rk])?rk:(linksGame&&linksGame.region)||currentRegion;
  if(linksStarting)return; if(!cityDB.length){setMsg('Load a cities file first!','err');return;}
@@ -6585,19 +6698,18 @@ async function linksStart(rk){
  if(linksGame)linksExit();if(circleMode)exitCircleMode();if(activeCitySetId){leaveCitySetPractice();found=(captureState._fbr[currentRegion]||[]).map(c=>({...c}));}setLearnMode(false);if(quizMode)setQuizMode(false);
  if(currentRegion!==rk){captureState._fbr[currentRegion]=found.map(c=>({...c}));found=(captureState._fbr[rk]||[]).map(c=>({...c}));tintRegionSelect(rk);await drawMap(rk);}
  linksLoading();await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
- const bank=linksBank(rk); const wiki=await linksWikiBank();
+ const bank=linksBank(rk); const wiki=[...await linksWikiBank(),...linksRiverBank()];
  if(currentRegion!==rk)return;
  const rdef=REGIONS[rk],regionKeys=new Set(cityDB.filter(c=>c.pop>0&&cityInRegion(c,rdef)).map(citySetKey));
- for(const q of wiki){const keys=new Set([...q.keys].filter(k=>regionKeys.has(k)));if(keys.size>=8)bank.push({...q,keys});}
+ for(const q of wiki){const keys=new Set([...q.keys].filter(k=>regionKeys.has(k)));const same=bank.find(b=>b.title===q.title);if(same)same.keys=new Set([...same.keys,...keys]);else if(keys.size>=8)bank.push({...q,keys});}
  linksStarting=false;
   // Five weighted-random questions (any difficulty, no repeated family); questions already shown weigh much less.
   const bankTitles=bank.map(q=>q.title), seen=linksSeenGet(rk);
-  if(bankTitles.length&&bankTitles.every(t=>seen.has(t))){seen.clear();linksSeenSave(rk);}
-  const questions=[];let pool=bank.slice();
-  const pick=(arr,w)=>{let r=Math.random()*arr.reduce((s,x)=>s+w(x),0);return arr.find(x=>(r-=w(x))<=0)||arr[arr.length-1];};
-  const weight=q=>seen.has(q.title)?0.15:1;
-  // Family first, then a question inside it, so large families do not dominate.
-  while(questions.length<5&&pool.length){const family=pick([...new Set(pool.map(q=>q.family))],f=>Math.max(...pool.filter(q=>q.family===f).map(weight)));const q=pick(pool.filter(q=>q.family===family),weight);questions.push(q);pool=pool.filter(x=>x.family!==family);}
+  // Rotate categories: take the 5 shown longest ago (never shown first), then the oldest question in each.
+  const order=[...seen],age=q=>order.indexOf(q.title),shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  const families=new Map();for(const q of shuffle(bank.slice())){if(!families.has(q.family))families.set(q.family,[]);families.get(q.family).push(q);}
+  const lastUse=list=>Math.max(...list.map(age));
+  const questions=shuffle(shuffle([...families.values()]).sort((x,y)=>lastUse(x)-lastUse(y)).slice(0,5).map(list=>list.sort((x,y)=>age(x)-age(y))[0]));
  if(questions.length<5){setMsg('Not enough cities on this map for Links!','err');return;}
  linksGame={region:rk,questions,index:0,wrong:0,answers:[[],[],[],[],[]],done:false,feedback:'',bankTitles};linksMarkSeen(questions[0]);document.body.classList.add('links-mode');document.getElementById('cityInput').placeholder='Type here your answers!';if(document.body.classList.contains('list-collapsed'))document.getElementById('listCollapseBtn').click();setMsg('Find four cities for each link.','ok');tintRegionSelect(rk);linksDraw();linksRender();document.getElementById('cityInput').focus();
  }catch(e){setMsg('Could not start Links!','err');console.error(e);}finally{linksStarting=false;if(!linksGame){document.body.classList.remove('links-mode');renderFoundGrid();updateSummary();}}
