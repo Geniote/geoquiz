@@ -6594,7 +6594,10 @@ async function linksStart(rk){
   const bankTitles=bank.map(q=>q.title), seen=linksSeenGet(rk);
   if(bankTitles.length&&bankTitles.every(t=>seen.has(t))){seen.clear();linksSeenSave(rk);}
   const questions=[];let pool=bank.slice();
-  while(questions.length<5&&pool.length){let tot=0;const w=pool.map(q=>{const x=seen.has(q.title)?0.15:1;tot+=x;return x;});let r=Math.random()*tot,k=0;for(;k<pool.length-1;k++){r-=w[k];if(r<=0)break;}const q=pool[k];questions.push(q);pool=pool.filter(x=>x.family!==q.family);}
+  const pick=(arr,w)=>{let r=Math.random()*arr.reduce((s,x)=>s+w(x),0);return arr.find(x=>(r-=w(x))<=0)||arr[arr.length-1];};
+  const weight=q=>seen.has(q.title)?0.15:1;
+  // Family first, then a question inside it, so large families do not dominate.
+  while(questions.length<5&&pool.length){const family=pick([...new Set(pool.map(q=>q.family))],f=>Math.max(...pool.filter(q=>q.family===f).map(weight)));const q=pick(pool.filter(q=>q.family===family),weight);questions.push(q);pool=pool.filter(x=>x.family!==family);}
  if(questions.length<5){setMsg('Not enough cities on this map for Links!','err');return;}
  linksGame={region:rk,questions,index:0,wrong:0,answers:[[],[],[],[],[]],done:false,feedback:'',bankTitles};linksMarkSeen(questions[0]);document.body.classList.add('links-mode');document.getElementById('cityInput').placeholder='Type here your answers!';if(document.body.classList.contains('list-collapsed'))document.getElementById('listCollapseBtn').click();setMsg('Find four cities for each link.','ok');tintRegionSelect(rk);linksDraw();linksRender();document.getElementById('cityInput').focus();
  }catch(e){setMsg('Could not start Links!','err');console.error(e);}finally{linksStarting=false;if(!linksGame){document.body.classList.remove('links-mode');renderFoundGrid();updateSummary();}}
