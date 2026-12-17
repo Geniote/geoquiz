@@ -6556,7 +6556,7 @@ function linksBank(rk) {
   add(2,'National capitals with fewer than 100,000 inhabitants',c=>c.isCapital&&UN_COUNTRIES.has(c.country)&&c.pop<100000);
   add(2,'Cities with over 1 million inhabitants in the Southern Hemisphere',c=>c.lat<0&&c.pop>1000000,null,[0]);
   add(2,'Cities north of the Arctic Circle',c=>c.lat>66.563,null,[66.563]);
-  add(2,'Cities with no repeated letters (at least 7 letters)',c=>/^[a-z]{7,}$/.test(c.nameF)&&new Set(c.nameF).size===c.nameF.length);
+  add(2,'Cities with no repeated letters (at least 5 letters)',c=>/^[a-z]{5,}$/.test(c.nameF)&&new Set(c.nameF).size===c.nameF.length);
   const caps=new Map(rows.filter(c=>c.isCapital&&UN_COUNTRIES.has(c.country)).map(c=>[c.country,c.pop]));
   add(2,'Non-capital cities larger than their national capital',c=>!c.isCapital&&caps.has(c.country)&&c.pop>caps.get(c.country));
   add(2,'National capitals in the Southern Hemisphere',c=>c.isCapital&&UN_COUNTRIES.has(c.country)&&c.lat<0,null,[0]);
