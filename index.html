@@ -334,9 +334,6 @@ body.night-mode .mode-toggle:has(input:checked){box-shadow:0 0 0 2px rgba(111,16
    which matters on maps with hundreds of islands (Japan). */
 #quiz-hit-g{display:none}
 .quiz-active #quiz-hit-g{display:inline}
-/* While the map is being zoomed/dragged, draw its paths without anti-aliasing
-   (much cheaper to re-rasterize); full quality returns when the gesture stops. */
-body.map-zooming #map-g path{shape-rendering:optimizeSpeed}
 .quiz-hint-blink{animation:quizHintBlink .9s ease-in-out infinite}
 @keyframes quizHintBlink{50%{fill:#facc15;fill-opacity:1}}
 .quiz-solved{fill:var(--accent2);fill-opacity:.55!important;transition:fill .25s ease}
@@ -1937,10 +1934,8 @@ body.links-mode .city-dot:not(.links-dot){display:none!important} body.links-mod
 /* Nasapunk perf: drop the expensive per-dot / whole-map blur filters while panning,
    and permanently when there are many dots (cheap stroke halo instead). */
 body.skin-nasa.map-panning .city-dot circle.main-dot{filter:none}
-body.skin-nasa.map-panning #mapWrap.nasa-tex #countries-g{filter:none}
 /* flat orange dots, no outline, no glow; opacity follows the Dot Appearance slider via --dot-alpha */
 body.skin-nasa .city-dot circle.main-dot{fill:#ff8a1a!important;fill-opacity:var(--dot-alpha,.75)!important;stroke:none!important;stroke-width:0!important;filter:none!important}
-body.skin-nasa.nasa-many #mapWrap.nasa-tex #countries-g{filter:none}
 /* CRT overlay animation is a full-screen repaint every frame: pause it while panning / many dots */
 body.skin-nasa.map-panning #appRow::before,body.skin-nasa.nasa-many #appRow::before{animation:none}
 </style>
@@ -2821,100 +2816,72 @@ document.getElementById('mapWrap').addEventListener('wheel', function (event) {
     .call(zoomBehavior.scaleBy, factor, point);
 }, { passive: false });
 
-// While actively dragging/zooming the map, the per-dot glow filter (blur +
-// screen blend) is the main thing making Night mode feel laggy — the browser
-// has to re-rasterize every city light's blur on every frame. We drop down
-// to plain, unblurred/unblended dots for the duration of the gesture (see the
-// body.map-panning CSS rule) and restore full glow once it settles, so the
-// map stays smooth while interacting without changing how it looks at rest.
-//
-// Mouse-wheel zoom fires as a burst of discrete ticks, often with small gaps
-// between them — long enough that d3-zoom treats each tick as its own
-// start→end gesture rather than one continuous one. Toggling the class
-// straight off d3's 'end' event therefore flickered it back on between
-// ticks (re-enabling the expensive filter mid-scroll). Instead, 'end' is
-// only used as a fallback, and the class is actually cleared by a debounce
-// timer that keeps getting pushed back as long as ticks keep arriving —
-// so a whole burst of wheel ticks (or a drag) reads as one lightweight
-// stretch, and full glow only comes back once input truly stops.
-let _panningOffTimer = null;
-function onZoomStart(e) {
-  if (!S.nightMode && !document.body.classList.contains('skin-nasa')) return;
-  document.body.classList.add('map-panning');
-  clearTimeout(_panningOffTimer);
+// Coalesce input to one paint per display frame. Defer satellite reprojection
+// until the gesture ends so it cannot compete with the drag for the main thread.
+let panningTimer, physicalRefreshPending = false;
+let physicalBakedTransform = d3.zoomIdentity;
+let lastZoomEventTransform = d3.zoomIdentity;
+let zoomFrameQueued = false, lastZoomLabel = '100%';
+
+function onZoomStart() {
+  clearTimeout(panningTimer);
 }
-function onZoomEnd(e) {
-  clearTimeout(_panningOffTimer);
-  _panningOffTimer = setTimeout(() => {
+
+function onZoomEnd() {
+  clearTimeout(panningTimer);
+  panningTimer = setTimeout(() => {
     document.body.classList.remove('map-panning');
     syncSkyMap();
-  }, 220);
+    if (!physicalRefreshPending) return;
+    physicalRefreshPending = false;
+    if (!S.physicalMode || !projection) return;
+    const [W, H] = getMapSize();
+    renderPhysicalBasemap(W, H, !document.getElementById('physicalImg'))
+      .catch(err => console.error('Physical mode: re-render on zoom/pan failed', err));
+  }, 100);
 }
 
-let _physicalZoomTimer = null;
-// The transform that was "baked into" the pixels of the satellite raster the
-// last time it was rendered (see renderPhysicalBasemap). Between re-renders,
-// this lets us work out exactly how much further the view has moved since
-// then, so the raster can be nudged by that same amount and stay glued to
-// the borders instead of lagging behind them.
-let _physicalBakedTransform = d3.zoomIdentity;
-
-// d3-zoom fires the same 'zoom' event for both dragging and wheel-zooming, and
-// onZoom's own work (DOM lookups, the night-mode canvas redraw, the physical
-// raster transform) is identical either way — so that's not what makes zoom
-// feel clunkier than drag. The actual asymmetry is upstream, at the browser
-// level: mousemove (drag) is naturally paced to the display's refresh rate,
-// but wheel events — especially from trackpads — are not coalesced to that
-// rate, so a single visible frame of scrolling can deliver dozens of native
-// 'zoom' events. Previously each one re-queried the DOM and redrew the night
-// canvas synchronously, so wheel-zoom was doing many times more work per
-// rendered frame than drag ever does. Fix: keep recording the latest
-// transform on every event (cheap), but defer the actual work to a single
-// requestAnimationFrame callback, so no matter how many ticks arrive, the
-// expensive part runs at most once per frame — same cadence as drag.
-let _zoomFrameQueued = false, _lastZoomLbl = '';
-let _zoomingOffTimer = null;
-function onZoom(e) {
-  currentTransform = e.transform;
-  if (!document.body.classList.contains('map-zooming')) document.body.classList.add('map-zooming');
-  clearTimeout(_zoomingOffTimer);
-  _zoomingOffTimer = setTimeout(() => document.body.classList.remove('map-zooming'), 180);
-  if (_zoomFrameQueued) return;
-  _zoomFrameQueued = true;
+function onZoom({ transform }) {
+  currentTransform = transform;
+  const previous = lastZoomEventTransform;
+  lastZoomEventTransform = transform;
+  if (transform.x === previous.x && transform.y === previous.y && transform.k === previous.k) return;
+  if ((S.nightMode || S.skin === 'nasa') && !document.body.classList.contains('map-panning')) {
+    document.body.classList.add('map-panning');
+  }
+  if (S.physicalMode && !physicalRefreshPending) {
+    physicalRefreshPending = true;
+    // Let the first image load if there is no raster to show during the gesture.
+    if (document.getElementById('physicalImg')) ++_physRenderId;
+  }
+  if (zoomFrameQueued) return;
+  zoomFrameQueued = true;
   requestAnimationFrame(applyZoomFrame);
 }
 
 function applyZoomFrame() {
-  _zoomFrameQueued = false;
-  if (!projection) return; // guards a same-frame race during an in-flight region switch
+  zoomFrameQueued = false;
+  if (!projection) return;
   const t = currentTransform;
-  const mapGNode = document.getElementById('map-g');
-  if (mapGNode) mapGNode.style.transform = `translate(${t.x}px,${t.y}px) scale(${t.k})`;
-  const _zl = Math.round(t.k * 100) + '%';
-  if (_zl !== _lastZoomLbl) { _lastZoomLbl = _zl; document.getElementById('zoomLbl').textContent = _zl; }   // only touch the DOM when the number changes
-  drawNightCanvas();
-  // The satellite raster lives in an untransformed layer (see renderPhysicalBasemap)
-  // so it stays sharp instead of being stretched by this transform — but that means
-  // it has to be regenerated for the new view. Regenerating on every frame would be
-  // too slow, so instead: (1) apply a live CSS-style transform to the raster layer
-  // itself, relative to the view it was last rendered for, so it scales/pans in
-  // perfect lockstep with the borders on every single frame instead of lagging
-  // behind, then (2) debounce a full pixel-perfect re-render for once the view
-  // settles, which snaps the raster back to fully sharp and resets this live
-  // transform to identity.
-  if (S.physicalMode) {
-    const base = _physicalBakedTransform;
-    const k = t.k / base.k;
-    const tx = t.x - base.x * k;
-    const ty = t.y - base.y * k;
-    const physicalGNode = document.getElementById('physical-g');
-    if (physicalGNode) physicalGNode.style.transform = `translate(${tx}px,${ty}px) scale(${k})`;
-    clearTimeout(_physicalZoomTimer);
-    _physicalZoomTimer = setTimeout(() => {
-      const [W, H] = getMapSize();
-      renderPhysicalBasemap(W, H).catch(err => console.error('Physical mode: re-render on zoom/pan failed', err));
-    }, 60);
+  const mapGroup = document.getElementById('map-g');
+  if (mapGroup) mapGroup.style.transform = `translate(${t.x}px,${t.y}px) scale(${t.k})`;
+  // Keep the coastline blur at its screen-space radius throughout a zoom.
+  if (S.skin === 'sky' && !S.physicalMode) syncCoastScale();
+  const label = Math.round(t.k * 100) + '%';
+  if (label !== lastZoomLabel) {
+    lastZoomLabel = label;
+    document.getElementById('zoomLbl').textContent = label;
   }
+  if (S.physicalMode) syncPhysicalTransform();
+  drawNightCanvas();
+}
+
+function syncPhysicalTransform() {
+  const layer = document.getElementById('physical-g');
+  if (!layer) return;
+  const t = currentTransform, base = physicalBakedTransform;
+  const k = t.k / base.k;
+  layer.style.transform = `translate(${t.x - base.x * k}px,${t.y - base.y * k}px) scale(${k})`;
 }
 
 function getMapSize() {
@@ -3951,9 +3918,10 @@ async function drawMap(regionKey) {
   // Reset zoom
   currentTransform = d3.zoomIdentity;
   if (typeof syncSkyMap === 'function') syncSkyMap();
-  _physicalBakedTransform = d3.zoomIdentity;
+  physicalBakedTransform = d3.zoomIdentity;
   svg.call(zoomBehavior.transform, d3.zoomIdentity);
-  document.getElementById('zoomLbl').textContent = '100%';
+  lastZoomLabel = '100%';
+  document.getElementById('zoomLbl').textContent = lastZoomLabel;
 
   projection = region.makeProj(W, H);
   currentProjScale = projection.scale();
@@ -4627,12 +4595,12 @@ let _physRenderId = 0;      // bumped on every new render request; older in-flig
 let _physicalBlobUrl = null;
 
 // Builds the reprojected raster and inserts it as an <image> in the
-// untransformed #physical-g layer. Two passes: a fast low-res/shallow-tile
-// preview that appears almost immediately, then the full-detail pass. Any newer
-// zoom/pan request cancels the older one mid-way (see _physRenderId).
-async function renderPhysicalBasemap(W, H) {
+// untransformed #physical-g layer. Use a quick preview only when the layer is
+// empty. During pan and zoom the existing image stays in place until the
+// full-detail replacement is ready.
+async function renderPhysicalBasemap(W, H, preview = true) {
   const id = ++_physRenderId;
-  await renderPhysicalPass(W, H, id, true);
+  if (preview) await renderPhysicalPass(W, H, id, true);
   if (id !== _physRenderId) return;
   await renderPhysicalPass(W, H, id, false);
 }
@@ -4756,15 +4724,16 @@ async function renderPhysicalPass(W, H, id, quick) {
   _physicalBlobUrl = url;
   // This raster was drawn for transform T. If the user has moved on since, keep the
   // live catch-up transform so it stays glued to the borders until the next render.
-  _physicalBakedTransform = T;
-  const cur = currentTransform, k = cur.k / T.k;
-  physicalG.style('transform', (cur === T) ? null : `translate(${cur.x - T.x * k}px,${cur.y - T.y * k}px) scale(${k})`);
+  physicalBakedTransform = T;
+  syncPhysicalTransform();
 }
 
 // Turns the satellite layer on/off against a map group that already has its
 // #sphere and #countries-g elements — used both by drawMap() and by the
 // Physical mode checkbox (so toggling it doesn't need a full map rebuild).
 async function updatePhysicalLayer(g, W, H) {
+  physicalRefreshPending = false;
+  const renderId = ++_physRenderId;
   svg.select('#physical-g').select('#physicalImg').remove();
   if (!S.physicalMode) {
     g.select('#sphere').attr('fill', S.seaColor);
@@ -4794,8 +4763,9 @@ async function updatePhysicalLayer(g, W, H) {
   try {
     if (!W || !H) [W, H] = getMapSize();
     await renderPhysicalBasemap(W, H);
-    setMsg('Satellite imagery loaded.', 'info');
+    if (renderId + 1 === _physRenderId) setMsg('Satellite imagery loaded.', 'info');
   } catch (err) {
+    if (renderId + 1 !== _physRenderId) return;
     console.error(err);
     setMsg('Could not load satellite imagery (check your connection).', 'err');
     S.physicalMode = false;
@@ -6897,8 +6867,10 @@ function pickGlowSprite(targetDevicePx) {
 function resizeNightCanvas() {
   const [W, H] = getMapSize();
   nightDPR = window.devicePixelRatio || 1;
-  nightCanvas.width  = Math.max(1, Math.round(W * nightDPR));
-  nightCanvas.height = Math.max(1, Math.round(H * nightDPR));
+  const width = Math.max(1, Math.round(W * nightDPR));
+  const height = Math.max(1, Math.round(H * nightDPR));
+  if (nightCanvas.width !== width) nightCanvas.width = width;
+  if (nightCanvas.height !== height) nightCanvas.height = height;
 }
 
 // The SVG map is laid out with viewBox="0 0 W H" (W,H = size of #mapWrap when the map was
@@ -6915,58 +6887,75 @@ function nightViewMap() {
   return { s, ox: (cw - vb.width * s) / 2, oy: (ch - vb.height * s) / 2 };
 }
 
+// City positions and radii depend on the projection and dot-size preset,
+// but not on the current viewport. Reuse them for painting and hit-testing.
+let nightGeometry = new WeakMap(), nightProjection, nightDotSizeMode;
+function getNightGeometry() {
+  if (nightProjection !== projection || nightDotSizeMode !== S.dotSizeMode) {
+    nightGeometry = new WeakMap();
+    nightProjection = projection;
+    nightDotSizeMode = S.dotSizeMode;
+  }
+  return nightGeometry;
+}
+
+function getNightCity(cache, city) {
+  const cached = cache.get(city);
+  if (cached !== undefined) return cached;
+  const point = projection([city.lon, city.lat]);
+  const entry = point ? { x: point[0], y: point[1], r: dotR(city.pop), id: dotId(city) } : null;
+  cache.set(city, entry);
+  return entry;
+}
+
 function drawNightCanvas() {
-  if (!S.nightMode) return;
+  if (!S.nightMode || !projection) return;
   nctx.setTransform(1, 0, 0, 1, 0, 0);
   nctx.clearRect(0, 0, nightCanvas.width, nightCanvas.height);
-  if (linksGame || quizMode) return; // Prefectures quiz: previously typed cities are hidden, so draw no lights
+  if (linksGame || quizMode || circleMode) return;
   const vm = nightViewMap();
-  nctx.setTransform(nightDPR * vm.s, 0, 0, nightDPR * vm.s, nightDPR * vm.ox, nightDPR * vm.oy);
   const t = currentTransform;
+  const scale = nightDPR * vm.s * t.k;
+  const offsetX = nightDPR * (vm.ox + vm.s * t.x);
+  const offsetY = nightDPR * (vm.oy + vm.s * t.y);
+  const left = -offsetX / scale, right = (nightCanvas.width - offsetX) / scale;
+  const top = -offsetY / scale, bottom = (nightCanvas.height - offsetY) / scale;
+  const glowFactor = S.dotSizeMode === 'tiny' ? 3.7 : 3.2;
+  const cache = getNightGeometry();
   nctx.save();
-  nctx.translate(t.x, t.y);
-  nctx.scale(t.k, t.k);
-  nctx.globalCompositeOperation = 'screen'; // matches the old mix-blend-mode:screen — overlapping lights brighten instead of stacking as flat discs
+  nctx.setTransform(scale, 0, 0, scale, offsetX, offsetY);
+  nctx.globalCompositeOperation = 'screen';
   nctx.globalAlpha = S.dotAlpha;
   for (const city of found) {
-    if (nightHighlightId === dotId(city) || nightHoverId === dotId(city)) continue; // drawn separately, full-bright, by the SVG highlight/hover instead
-    const p = projection([city.lon, city.lat]);
-    if (!p) continue;
-    const [cx, cy] = p;
-    // Glow radius as a multiple of the dot radius. Tiny gets a slightly wider
-    // multiple so that, at its very small dot radius, it stays a visible point
-    // of light (~1/3 of Smaller's total light) instead of fading out entirely.
-    const glowR = dotR(city.pop) * (S.dotSizeMode === 'tiny' ? 3.7 : 3.2);
-    // Actual on-screen size in device pixels, accounting for the current
-    // zoom (t.k) and pixel ratio (nightDPR) already baked into the canvas
-    // transform above — this is what pickGlowSprite needs to avoid an
-    // over-aggressive downscale.
-    const targetDevicePx = glowR * 2 * t.k * nightDPR * vm.s;
-    nctx.drawImage(pickGlowSprite(targetDevicePx), cx - glowR, cy - glowR, glowR * 2, glowR * 2);
+    const dot = getNightCity(cache, city);
+    if (!dot || dot.id === nightHighlightId || dot.id === nightHoverId) continue;
+    const glowR = dot.r * glowFactor;
+    if (dot.x + glowR <= left || dot.x - glowR >= right ||
+        dot.y + glowR <= top || dot.y - glowR >= bottom) continue;
+    const diameter = glowR * 2;
+    nctx.drawImage(pickGlowSprite(diameter * scale), dot.x - glowR, dot.y - glowR, diameter, diameter);
   }
   nctx.restore();
 }
 
-// Screen-space position of a city, accounting for the current pan/zoom — used
-// for hit-testing since these dots have no real DOM elements to click on.
-function cityScreenPos(city) {
-  const p = projection([city.lon, city.lat]);
-  if (!p) return null;
-  const t = currentTransform;
-  const vm = nightViewMap();
-  return [(p[0] * t.k + t.x) * vm.s + vm.ox, (p[1] * t.k + t.y) * vm.s + vm.oy, dotR(city.pop) * t.k * vm.s];
-}
-
 function findCityAtScreenPos(sx, sy) {
-  if (linksGame || quizMode || circleMode) return null; // cities are hidden during the Prefectures quiz / Zones — the normal game's found cities can't be hit
-  let best = null, bestDist = Infinity;
+  if (!projection || linksGame || quizMode || circleMode) return null;
+  const vm = nightViewMap();
+  const t = currentTransform, scale = t.k * vm.s;
+  const x = (sx - vm.ox - t.x * vm.s) / scale;
+  const y = (sy - vm.oy - t.y * vm.s) / scale;
+  const cache = getNightGeometry();
+  let best = null, bestDistSq = Infinity;
   for (const city of found) {
-    const pos = cityScreenPos(city);
-    if (!pos) continue;
-    const [cx, cy, r] = pos;
-    const hit = Math.max(r + 4, 7); // generous hit padding for small dots
-    const d = Math.hypot(sx - cx, sy - cy);
-    if (d <= hit && d < bestDist) { bestDist = d; best = city; }
+    const dot = getNightCity(cache, city);
+    if (!dot) continue;
+    const hit = Math.max(dot.r + 4 / scale, 7 / scale);
+    const dx = x - dot.x, dy = y - dot.y;
+    const distSq = dx * dx + dy * dy;
+    if (distSq <= hit * hit && distSq < bestDistSq) {
+      bestDistSq = distSq;
+      best = city;
+    }
   }
   return best;
 }
@@ -9757,11 +9746,19 @@ document.querySelectorAll('#dotSizePresets .scale-preset-btn').forEach(btn => {
 
 // Glossy Blue map look (see CSS "Glossy Blue — the map itself"): toggles .sky-tex on #mapWrap and keeps the
 // coast-glow size (--sky-k) in step with the zoom level so it stays the same size on screen.
+function syncCoastScale() {
+  const land = document.getElementById('countries-g');
+  if (!land) return;
+  const scale = String(currentTransform.k);
+  if (land.style.getPropertyValue('--sky-k') !== scale) {
+    land.style.setProperty('--sky-k', scale);
+  }
+}
 function syncSkyMap() {
   const w = document.getElementById('mapWrap'); if (!w) return;
   w.classList.toggle('sky-tex', S.skin === 'sky' && !S.nightMode && !S.physicalMode);
   w.classList.toggle('sky-night', S.skin === 'sky' && !!S.nightMode && !S.physicalMode);
-  w.style.setProperty('--sky-k', currentTransform.k);
+  syncCoastScale();
   w.classList.toggle('nasa-tex', S.skin === 'nasa' && !S.physicalMode);
   w.classList.toggle('sky-far', currentTransform.k < 0.9); // zoomed far out: flat land, lighter glow (see CSS)
 }
@@ -12466,9 +12463,6 @@ body.skin-nasa #skinClose,body.skin-nasa #missedClose,body.skin-nasa .cm-x,body.
    high-dot-count and active-pan performance modes authoritative over it. */
 body.skin-nasa.nasa-many .city-dot circle.main-dot,
 body.skin-nasa.map-panning .city-dot circle.main-dot{filter:none!important}
-body.skin-nasa.nasa-many #mapWrap.nasa-tex #countries-g,
-body.skin-nasa.map-panning #mapWrap.nasa-tex #countries-g{filter:none!important}
-body.skin-nasa.map-panning #map-g path{shape-rendering:optimizeSpeed}
 
 /* Saved city-set practice mode */
 #citySetsModal{display:none;position:fixed;inset:0;z-index:125;background:rgba(0,0,0,.48);align-items:center;justify-content:center}
