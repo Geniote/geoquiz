@@ -1034,6 +1034,11 @@ body.skin-sky:not(.night-mode) #createSessBtn .ico{width:20px;height:20px;backgr
 #mapWrap.sky-tex.sky-far #countries-g{filter:drop-shadow(0 0 calc(1.2px / var(--sky-k,1)) rgba(64,146,230,.45))}
 #mapWrap.sky-tex #countries-g{filter:drop-shadow(0 0 calc(1.6px / var(--sky-k,1)) rgba(64,146,230,.65)) drop-shadow(0 0 calc(6px / var(--sky-k,1)) rgba(112,178,244,.5))}
 
+/* During scale changes, one blur approximates the two overlapping halos.
+   The vector fills and borders stay at full resolution. */
+#mapWrap.sky-tex:not(.sky-far) #countries-g.scaling{filter:drop-shadow(0 0 calc(3px / var(--sky-k,1)) rgba(64,146,230,.85))}
+#mapWrap.sky-night:not(.sky-far) #countries-g.scaling{filter:drop-shadow(0 0 calc(3px / var(--sky-k,1)) rgba(70,140,255,.72))}
+
 /* SKIN PICKER MODAL */
 #skinModal{display:none;position:fixed;inset:0;z-index:125;background:rgba(0,0,0,.45);align-items:center;justify-content:center}
 #skinModal.open{display:flex}
@@ -2781,55 +2786,58 @@ const zoomBehavior = d3.zoom().scaleExtent([0.5, 30])
   .on('zoom', onZoom)
   .on('end', onZoomEnd);
 
-// Dragging feels smooth because the transform tracks the pointer continuously —
-// it's physically glued to your hand. Mouse-wheel zoom is fundamentally
-// different: d3-zoom's default wheel handling snaps the scale straight to its
-// new value the instant each wheel tick arrives, with no interpolation between
-// ticks. On a notch-based mouse wheel each notch is a separate abrupt jump;
-// even on a trackpad, a burst of ticks moves the view in a series of small
-// discrete snaps rather than one continuous motion. That's what reads as
-// "clunky" even when frame rate is perfectly healthy — the motion itself
-// isn't continuous. Fix: take over wheel handling ourselves and apply each
-// tick through a short eased transition instead of an instant jump, so a
-// burst of ticks blends into one smooth, continuous zoom the same way drag
-// already feels continuous.
-const _defaultZoomFilter = zoomBehavior.filter();
+// Accumulate wheel input in one animation. A new tick updates the target
+// without interrupting an in-progress transition or discarding its remainder.
+const defaultZoomFilter = zoomBehavior.filter();
 zoomBehavior.filter(function (event, ...args) {
-  return event.type !== 'wheel' && _defaultZoomFilter.call(this, event, ...args);
+  return event.type !== 'wheel' && defaultZoomFilter.call(this, event, ...args);
 });
-// Mirrors d3-zoom's own default wheel-delta formula exactly, so per-tick zoom
-// amount feels identical to before — only *how* it's applied (eased over a
-// short transition instead of instantly) changes.
-function wheelZoomFactor(event) {
-  const delta = -event.deltaY * (event.deltaMode === 1 ? 0.05 : event.deltaMode ? 1 : 0.002) * (event.ctrlKey ? 10 : 1);
-  return Math.pow(2, delta);
+let wheelFrame = 0, wheelPoint, wheelTarget, wheelTime, wheelDeadline;
+function stopWheelZoom() {
+  cancelAnimationFrame(wheelFrame);
+  wheelFrame = 0;
 }
-document.getElementById('mapWrap').addEventListener('wheel', function (event) {
+function advanceWheelZoom(now) {
+  const progress = now >= wheelDeadline ? 1 : Math.max(0, (now - wheelTime) / (wheelDeadline - wheelTime));
+  const start = d3.zoomTransform(svg.node()).k;
+  const k = start + (wheelTarget - start) * d3.easeCubicOut(progress);
+  wheelTime = now;
+  svg.call(zoomBehavior.scaleTo, k, wheelPoint);
+  wheelFrame = progress < 1 ? requestAnimationFrame(advanceWheelZoom) : 0;
+}
+document.getElementById('mapWrap').addEventListener('wheel', event => {
   event.preventDefault();
-  const point = d3.pointer(event, svg.node());
-  const factor = wheelZoomFactor(event);
-  // A fresh .transition() on the same (default, unnamed) selection
-  // automatically interrupts whatever transition is still running from the
-  // previous tick, so rapid ticks naturally chain into one continuous ease
-  // rather than fighting each other.
-  svg.transition().duration(140).ease(d3.easeCubicOut)
-    .call(zoomBehavior.scaleBy, factor, point);
+  if (!projection) return;
+  const [min, max] = zoomBehavior.scaleExtent();
+  const factor = Math.pow(2, zoomBehavior.wheelDelta().call(svg.node(), event));
+  wheelPoint = d3.pointer(event, svg.node());
+  const start = wheelFrame ? wheelTarget : d3.zoomTransform(svg.node()).k;
+  wheelTarget = Math.max(min, Math.min(max, start * factor));
+  wheelDeadline = performance.now() + 140;
+  if (!wheelFrame) {
+    svg.interrupt();
+    wheelTime = performance.now();
+    wheelFrame = requestAnimationFrame(advanceWheelZoom);
+  }
 }, { passive: false });
+document.addEventListener('pointerdown', stopWheelZoom, true);
 
 // Coalesce input to one paint per display frame. Defer satellite reprojection
 // until the gesture ends so it cannot compete with the drag for the main thread.
 let panningTimer, physicalRefreshPending = false;
 let physicalBakedTransform = d3.zoomIdentity;
 let lastZoomEventTransform = d3.zoomIdentity;
-let zoomFrameQueued = false, lastZoomLabel = '100%';
+let pendingZoomFrame = 0, lastZoomLabel = '100%';
 
-function onZoomStart() {
+function onZoomStart({ sourceEvent }) {
+  if (sourceEvent) document.getElementById('countries-g')?.classList.remove('scaling');
   clearTimeout(panningTimer);
 }
 
 function onZoomEnd() {
   clearTimeout(panningTimer);
   panningTimer = setTimeout(() => {
+    document.getElementById('countries-g')?.classList.remove('scaling');
     document.body.classList.remove('map-panning');
     syncSkyMap();
     if (!physicalRefreshPending) return;
@@ -2841,7 +2849,7 @@ function onZoomEnd() {
   }, 100);
 }
 
-function onZoom({ transform }) {
+function onZoom({ transform, sourceEvent }) {
   currentTransform = transform;
   const previous = lastZoomEventTransform;
   lastZoomEventTransform = transform;
@@ -2854,13 +2862,22 @@ function onZoom({ transform }) {
     // Let the first image load if there is no raster to show during the gesture.
     if (document.getElementById('physicalImg')) ++_physRenderId;
   }
-  if (zoomFrameQueued) return;
-  zoomFrameQueued = true;
-  requestAnimationFrame(applyZoomFrame);
+  if (transform.k !== previous.k && S.skin === 'sky' && !S.physicalMode) {
+    const land = document.getElementById('countries-g');
+    if (land && !land.classList.contains('scaling')) land.classList.add('scaling');
+  }
+  // D3 transitions and the wheel animator already run on the display clock.
+  // Only raw pointer input needs coalescing.
+  if (!sourceEvent) {
+    if (pendingZoomFrame) cancelAnimationFrame(pendingZoomFrame);
+    applyZoomFrame();
+  } else if (!pendingZoomFrame) {
+    pendingZoomFrame = requestAnimationFrame(applyZoomFrame);
+  }
 }
 
 function applyZoomFrame() {
-  zoomFrameQueued = false;
+  pendingZoomFrame = 0;
   if (!projection) return;
   const t = currentTransform;
   const mapGroup = document.getElementById('map-g');
@@ -3916,6 +3933,7 @@ async function drawMap(regionKey) {
   document.getElementById('mapWrap').style.background = S.seaColor;
 
   // Reset zoom
+  stopWheelZoom();
   currentTransform = d3.zoomIdentity;
   if (typeof syncSkyMap === 'function') syncSkyMap();
   physicalBakedTransform = d3.zoomIdentity;
