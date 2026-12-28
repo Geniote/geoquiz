@@ -240,10 +240,9 @@ body.night-mode #msg{background:rgba(20,24,32,.85)}
 #bottomPanels{display:flex;flex-direction:row;flex-wrap:wrap;align-items:flex-start;width:100%;border-top:2px solid #2b4c7e;position:relative}
 #mapWrap:active{cursor:grabbing}
 svg#map{width:100%;height:100%}
-#coastCanvas{position:absolute;left:0;top:0;z-index:-1;pointer-events:none;will-change:transform}
-#mapWrap #countries-g.cached-coast{filter:none!important}
-#mapWrap:not(.quiz-active) #countries-g,#borders-path,#sphere{pointer-events:none}
-#pan-layer,#physical-g{will-change:transform;transform-box:view-box;transform-origin:0 0}
+#mapWrap:not(.quiz-active) #countries-g,#sphere,#borders-path,#lakes-path{pointer-events:none}
+#mapWrap.sky-tex::before{will-change:transform}
+#map-g,#physical-g{will-change:transform;transform-box:view-box;transform-origin:0 0}
 #nightCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none}
 body.night-mode #nightCanvas{display:block;mix-blend-mode:screen}
 .zbtn-wrap{position:absolute;bottom:12px;right:12px;display:flex;flex-direction:column;align-items:center;gap:4px;z-index:5}
@@ -2093,7 +2092,6 @@ body.quiz-typing-hidden #topMenuToggle{display:none}
   <div id="mapWrap">
     <div id="nasaXh"></div><div id="nasaXhRing"></div><div id="nasaCoords"><span id="nasaLat">LAT 40.4168&deg; N</span><span id="nasaLon">LON 3.7038&deg; W</span></div>
     <div id="msg" class="overlayMsg"></div>
-    <canvas id="coastCanvas" hidden aria-hidden="true"></canvas>
     <svg id="map" preserveAspectRatio="xMidYMid meet">
       <defs>
         <linearGradient id="skyLandNight" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#223d6b" stop-opacity=".95"/><stop offset="1" stop-color="#1d3760" stop-opacity=".95"/></linearGradient>
@@ -2826,155 +2824,24 @@ document.getElementById('mapWrap').addEventListener('wheel', event => {
 }, { passive: false });
 document.addEventListener('pointerdown', stopWheelZoom, true);
 
-// Cache only the soft halo. SVG still draws every country, border and city.
-// Draw an extra margin so ordinary pans are compositor-only translations.
-function coastWorkerMain() {
-  let shapes;
-  self.onmessage = ({ data }) => {
-    const { width, height, density, k, x, y, night } = data;
-    if (data.paths) {
-      shapes = data.paths.map(([path, stroke]) => ({ path: new Path2D(path), stroke }));
-    }
-    const mask = new OffscreenCanvas(width, height);
-    const ctx = mask.getContext('2d', {willReadFrequently:true});
-    ctx.setTransform(k * density, 0, 0, k * density, x * density, y * density);
-    ctx.fillStyle = ctx.strokeStyle = night ? '#468cff' : '#4092e6';
-    for (const shape of shapes) {
-      ctx.fill(shape.path);
-      if (shape.stroke) {
-        ctx.lineWidth = shape.stroke;
-        ctx.stroke(shape.path);
-      }
-    }
-    const result = new OffscreenCanvas(width, height);
-    const out = result.getContext('2d', {willReadFrequently:true});
-    const near = night ? 'rgba(70,140,255,.55)' : 'rgba(64,146,230,.65)';
-    const far = night ? 'rgba(60,120,230,.32)' : 'rgba(112,178,244,.5)';
-    // Offset the source outside the canvas to retain its shadow alone.
-    // The second drop shadow includes the first in its alpha mask.
-    out.shadowOffsetX = width;
-    out.shadowColor = near;
-    out.shadowBlur = 2 * 1.6 * density;
-    out.drawImage(mask, -width, 0);
-    ctx.resetTransform();
-    ctx.globalCompositeOperation = 'destination-over';
-    ctx.drawImage(result, 0, 0);
-    out.globalCompositeOperation = 'destination-over';
-    out.shadowColor = far;
-    out.shadowBlur = 2 * 6 * density;
-    out.drawImage(mask, -width, 0);
-    const bitmap = result.transferToImageBitmap();
-    self.postMessage(bitmap, [bitmap]);
-  };
-}
-
-const coastCanvas = document.getElementById('coastCanvas');
-const coastBitmap = coastCanvas.getContext('bitmaprenderer');
-let coastWorker, coastLand, coastCache, coastPending, coastTimer;
-let coastSupported = !!(coastBitmap && window.Worker && window.OffscreenCanvas &&
-  window.OffscreenCanvasRenderingContext2D);
-
-function resetCoastCache() {
-  clearTimeout(coastTimer);
-  coastTimer = 0;
-  coastWorker?.terminate();
-  coastLand?.classList.remove('cached-coast');
-  coastWorker = coastLand = coastCache = coastPending = null;
-  coastCanvas.hidden = true;
-  coastBitmap?.transferFromImageBitmap(null);
-}
-
-function showCoastCache() {
-  const t = currentTransform;
-  const c = coastCache;
-  const dx = t.x - c.x, dy = t.y - c.y;
-  const fits = t.k === c.k && c.night === S.nightMode &&
-    Math.abs(dx) < c.mx - 24 && Math.abs(dy) < c.my - 24;
-  if (fits) {
-    coastCanvas.style.transform = `translate3d(${dx - c.mx}px,${dy - c.my}px,0)`;
-    if (coastCanvas.hidden) {
-      coastLand.classList.add('cached-coast');
-      coastCanvas.hidden = false;
-    }
-  } else if (!coastCanvas.hidden) {
-    coastLand.classList.remove('cached-coast');
-    coastCanvas.hidden = true;
-  }
-  if (t.k === c.k && (!fits || Math.abs(dx) > c.mx * .7 || Math.abs(dy) > c.my * .7)) {
-    if (!coastPending && !coastTimer) coastTimer = setTimeout(prepareCoastCache, 40);
-  }
-}
-
-function prepareCoastCache() {
-  coastTimer = 0;
-  const land = document.getElementById('countries-g');
-  const t = currentTransform;
-  if (!coastSupported || !land || S.skin !== 'sky' || S.physicalMode || t.k < 1.5 || quizMode) return;
-  const {width: w, height: h} = svg.node().viewBox.baseVal;
-  if (!w || !h || coastPending || w !== svg.node().clientWidth || h !== svg.node().clientHeight) return;
-  const mx = Math.ceil(w * .4), my = Math.ceil(h * .4);
-  const cssWidth = w + 2 * mx, cssHeight = h + 2 * my;
-  // Limit memory for the diffuse effect only, independently of SVG resolution.
-  const density = Math.min(devicePixelRatio, Math.sqrt(4000000 / (cssWidth * cssHeight)));
-  const width = Math.ceil(cssWidth * density), height = Math.ceil(cssHeight * density);
-  const fail = () => {
-    coastSupported = false;
-    resetCoastCache();
-  };
-  try {
-    let paths;
-    if (!coastWorker) {
-      coastLand = land;
-      const script = new Blob(['(', coastWorkerMain.toString(), ')()'], { type: 'text/javascript' });
-      const url = URL.createObjectURL(script);
-      try { coastWorker = new Worker(url); } finally { URL.revokeObjectURL(url); }
-      coastWorker.onerror = fail;
-      paths = Array.from(land.querySelectorAll('path[d]'), path =>
-        [path.getAttribute('d'), Number(path.getAttribute('stroke-width'))]);
-    }
-    const pending = {x:t.x, y:t.y, k:t.k, mx, my, night:S.nightMode};
-    coastPending = pending;
-    coastWorker.onmessage = ({data}) => {
-      if (coastPending !== pending) { data.close(); return; }
-      coastPending = null;
-      if (pending.k !== currentTransform.k || pending.night !== S.nightMode) {
-        data.close();
-        if (!coastTimer && coastCanvas.hidden) coastTimer = setTimeout(prepareCoastCache, 100);
-        return;
-      }
-      coastCache = pending;
-      coastCanvas.style.width = width / density + 'px';
-      coastCanvas.style.height = height / density + 'px';
-      coastBitmap.transferFromImageBitmap(data);
-      showCoastCache();
-    };
-    coastWorker.postMessage({paths, width, height, density, k:t.k, x:t.x + mx, y:t.y + my, night:S.nightMode});
-  } catch { fail(); }
-}
-
 // Coalesce input to one paint per display frame. Defer satellite reprojection
 // until the gesture ends so it cannot compete with the drag for the main thread.
 let panningTimer, physicalRefreshPending = false;
 let physicalBakedTransform = d3.zoomIdentity;
 let lastZoomEventTransform = d3.zoomIdentity;
-let panLayer, scaledMap, drawnScale = 1;
 let pendingZoomFrame = 0, lastZoomLabel = '100%';
 
 function onZoomStart({ sourceEvent }) {
-  if (sourceEvent) {
-    document.getElementById('countries-g')?.classList.remove('scaling');
-    if (coastCanvas.hidden && !coastPending && !coastTimer) prepareCoastCache();
-  }
+  if (sourceEvent) document.querySelector('#countries-g.scaling')?.classList.remove('scaling');
   clearTimeout(panningTimer);
 }
 
 function onZoomEnd() {
   clearTimeout(panningTimer);
   panningTimer = setTimeout(() => {
-    document.getElementById('countries-g')?.classList.remove('scaling');
+    document.querySelector('#countries-g.scaling')?.classList.remove('scaling');
     if (document.body.classList.contains('map-panning')) document.body.classList.remove('map-panning');
     syncSkyMap();
-    if (coastSupported && !coastPending && !coastTimer && coastCanvas.hidden) prepareCoastCache();
     if (!physicalRefreshPending) return;
     physicalRefreshPending = false;
     if (!S.physicalMode || !projection) return;
@@ -3001,8 +2868,8 @@ function onZoom({ transform, sourceEvent }) {
     const land = document.getElementById('countries-g');
     if (land && !land.classList.contains('scaling')) land.classList.add('scaling');
   }
-  // Apply simple translations immediately. Coalesce pinch and night-canvas
-  // redraws, while D3 transitions and the wheel already run on the display clock.
+  // Apply fixed-scale SVG pans in the input handler. Only pinch gestures
+  // and night-canvas redraws need to be coalesced here.
   if (!sourceEvent || (!S.nightMode && transform.k === previous.k)) {
     if (pendingZoomFrame) cancelAnimationFrame(pendingZoomFrame);
     applyZoomFrame();
@@ -3015,20 +2882,14 @@ function applyZoomFrame() {
   pendingZoomFrame = 0;
   if (!projection) return;
   const t = currentTransform;
-  if (!panLayer) return;
-  if (coastCache) showCoastCache();
-  // Only translate the composited layer during a pan. Keep the SVG scale
-  // inside it so tiles are painted at the actual zoom level.
-  panLayer.style.transform = `translate3d(${t.x}px,${t.y}px,0)`;
-  if (drawnScale !== t.k) {
-    drawnScale = t.k;
-    scaledMap.setAttribute('transform', `scale(${t.k})`);
-    if (S.skin === 'sky' && !S.physicalMode) syncCoastScale();
-    const label = Math.round(t.k * 100) + '%';
-    if (label !== lastZoomLabel) {
-      lastZoomLabel = label;
-      document.getElementById('zoomLbl').textContent = label;
-    }
+  const mapGroup = document.getElementById('map-g');
+  if (mapGroup) mapGroup.style.transform = `translate(${t.x}px,${t.y}px) scale(${t.k})`;
+  // Keep the coastline blur at its screen-space radius throughout a zoom.
+  if (S.skin === 'sky' && !S.physicalMode) syncCoastScale();
+  const label = Math.round(t.k * 100) + '%';
+  if (label !== lastZoomLabel) {
+    lastZoomLabel = label;
+    document.getElementById('zoomLbl').textContent = label;
   }
   if (S.physicalMode) syncPhysicalTransform();
   drawNightCanvas();
@@ -4074,7 +3935,6 @@ async function drawMap(regionKey) {
   document.getElementById('mapWrap').style.background = S.seaColor;
 
   // Reset zoom
-  resetCoastCache();
   stopWheelZoom();
   currentTransform = d3.zoomIdentity;
   if (typeof syncSkyMap === 'function') syncSkyMap();
@@ -4091,11 +3951,8 @@ async function drawMap(regionKey) {
   svg.select('#physical-g').remove();
   svg.append('g').attr('id', 'physical-g'); // untransformed layer for the satellite raster, drawn first (behind)
 
-  svg.select('#pan-layer').remove();
-  panLayer = svg.append('g').attr('id', 'pan-layer').node();
-  const g = d3.select(panLayer).append('g').attr('id', 'map-g');
-  scaledMap = g.node();
-  drawnScale = 1;
+  svg.select('#map-g').remove();
+  const g = svg.append('g').attr('id', 'map-g');
 
   // Sea background
   if (isWorld) {
@@ -7188,12 +7045,7 @@ function onNightClick(ev) {
 }
 // Keep the canvas bitmap in step with #mapWrap whenever its size changes
 if (window.ResizeObserver) {
-  new ResizeObserver(() => {
-    const map = svg.node(), box = map.viewBox.baseVal;
-    if (coastWorker && (box.width !== map.clientWidth || box.height !== map.clientHeight)) resetCoastCache();
-    resizeNightCanvas();
-    drawNightCanvas();
-  }).observe(document.getElementById('mapWrap'));
+  new ResizeObserver(() => { resizeNightCanvas(); drawNightCanvas(); }).observe(document.getElementById('mapWrap'));
 }
 document.getElementById('mapWrap').addEventListener('mousemove', onNightMouseMove);
 document.getElementById('mapWrap').addEventListener('click', onNightClick);
@@ -9923,8 +9775,6 @@ function syncCoastScale() {
   }
 }
 function syncSkyMap() {
-  if (coastWorker && (S.skin !== 'sky' || S.physicalMode || quizMode || currentTransform.k < 1.5 ||
-      (coastCache && coastCache.night !== S.nightMode))) resetCoastCache();
   const w = document.getElementById('mapWrap'); if (!w) return;
   w.classList.toggle('sky-tex', S.skin === 'sky' && !S.nightMode && !S.physicalMode);
   w.classList.toggle('sky-night', S.skin === 'sky' && !!S.nightMode && !S.physicalMode);
